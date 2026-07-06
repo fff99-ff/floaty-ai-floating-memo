@@ -1,0 +1,92 @@
+﻿<!doctype html>
+<!-- 中文注释：候选 C · 8-Bit Orbit 风格 title slide，深空蓝 + 像素霓虹 -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>候选 C · 8-Bit Orbit · AI 悬浮备忘录</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="_viewport-base.css"/>
+<style>
+:root{
+  --stage-bg:#050820; --slide-bg:#0a0f2e;
+  --neon-1:#4bffb7; --neon-2:#ff4bd8; --neon-3:#ffd84b; --neon-4:#4bd6ff;
+  --ink:#e6ecff; --ink-2:#8892c6; --line:rgba(75,214,255,.25);
+  --f-title:"Press Start 2P","Noto Sans SC",monospace;
+  --f-body:"VT323","Noto Sans SC",monospace;
+}
+.slide{background:radial-gradient(1200px 700px at 20% -10%,rgba(75,255,183,.18),transparent 60%),radial-gradient(900px 700px at 100% 100%,rgba(255,75,216,.20),transparent 60%),var(--slide-bg);color:var(--ink);padding:80px 100px;font-family:var(--f-body);position:relative;overflow:hidden}
+/* 中文注释：像素扫描线底纹 */
+.slide::before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,transparent 2px 4px),linear-gradient(rgba(75,214,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(75,214,255,.06) 1px,transparent 1px);background-size:auto,60px 60px,60px 60px}
+/* 中文注释：右上角像素星星 */
+.stars{position:absolute;inset:0;pointer-events:none}
+.stars i{position:absolute;width:6px;height:6px;background:var(--neon-3);box-shadow:0 0 12px var(--neon-3);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.2}}
+.top{position:relative;display:flex;justify-content:space-between;align-items:center;font-family:var(--f-title);font-size:16px;color:var(--neon-1);letter-spacing:.15em}
+.top .r{color:var(--neon-2)}
+.grid{position:relative;margin-top:120px;display:grid;grid-template-columns:1fr 520px;gap:80px;align-items:end}
+.eyebrow{font-family:var(--f-title);font-size:22px;color:var(--neon-3);letter-spacing:.2em;margin-bottom:36px}
+h1{font-family:var(--f-title);font-weight:400;font-size:110px;line-height:1.15;letter-spacing:-.02em;margin:0;color:var(--ink);text-shadow:6px 6px 0 var(--neon-2),12px 12px 0 rgba(75,214,255,.5)}
+h1 span{color:var(--neon-1)}
+.lead{font-family:"Noto Sans SC",sans-serif;font-size:32px;line-height:1.5;color:var(--ink-2);margin-top:44px;max-width:1000px}
+/* 中文注释：右侧像素卡带菜单 */
+.hud{background:rgba(5,8,32,.7);border:3px solid var(--neon-1);border-radius:0;padding:28px;box-shadow:8px 8px 0 var(--neon-2);position:relative}
+.hud::before{content:"";position:absolute;top:-3px;left:-3px;right:-3px;height:6px;background:var(--neon-1)}
+.hud h3{font-family:var(--f-title);font-size:20px;color:var(--neon-1);margin:0 0 24px;letter-spacing:.1em}
+.hud ul{list-style:none;margin:0;padding:0;font-size:28px;line-height:1.6}
+.hud li{display:flex;justify-content:space-between;color:var(--ink);border-bottom:1px dashed var(--line);padding:8px 0}
+.hud li:last-child{border:0}
+.hud li b{color:var(--neon-3);font-family:var(--f-title);font-size:16px;letter-spacing:.1em}
+.bottom{position:relative;display:flex;justify-content:space-between;align-items:center;margin-top:70px;padding-top:24px;border-top:3px double var(--line);font-family:var(--f-title);font-size:16px;color:var(--neon-4);letter-spacing:.15em}
+.press{background:var(--neon-1);color:#050820;padding:12px 22px;font-family:var(--f-title);font-size:16px;letter-spacing:.15em;box-shadow:6px 6px 0 var(--neon-2);animation:press 1.4s infinite}
+@keyframes press{50%{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--neon-2)}}
+@keyframes rise{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.slide.active .eyebrow,.slide.active h1,.slide.active .lead,.slide.active .hud,.slide.active .bottom{animation:rise .9s both}
+.slide.active h1{animation-delay:.2s}
+.slide.active .lead{animation-delay:.45s}
+.slide.active .hud{animation-delay:.6s}
+.slide.active .bottom{animation-delay:.8s}
+</style>
+</head>
+<body>
+<div class="deck-viewport"><div class="deck-stage">
+  <section class="slide">
+    <!-- 中文注释：装饰性像素星星 -->
+    <div class="stars">
+      <i style="top:12%;left:88%"></i>
+      <i style="top:22%;left:70%;background:var(--neon-1);box-shadow:0 0 12px var(--neon-1);animation-delay:.4s"></i>
+      <i style="top:8%;left:40%;background:var(--neon-2);box-shadow:0 0 12px var(--neon-2);animation-delay:.8s"></i>
+      <i style="top:35%;left:92%;background:var(--neon-4);box-shadow:0 0 12px var(--neon-4);animation-delay:1s"></i>
+    </div>
+    <div class="top">
+      <div>▲ FLOATY.EXE / v0.1 · READY</div>
+      <div class="r">PROPOSAL 01 · 2026.07.05</div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="eyebrow">C. 8-BIT ORBIT · 创意提案 TITLE</div>
+        <h1>PRESS<br/><span>START</span><br/>TO REMEMBER</h1>
+        <div class="lead">Floaty — 悬浮在你桌面右侧的 AI 备忘小机。贴边低干扰、AI 自动分类、专门盘活吃灰学习资料。像一枚永远待机的像素卫星，随时把该看的事情送到眼前。</div>
+      </div>
+      <div class="hud">
+        <h3>■ GAME INFO ■</h3>
+        <ul>
+          <li>MODE <b>SOLO</b></li>
+          <li>HP <b>60MB</b></li>
+          <li>SKILLS <b>×4</b></li>
+          <li>MAPS <b>5 平台</b></li>
+          <li>MISSION <b>盘活吃灰</b></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <div>WIN · MAC · iOS · ANDROID · HARMONYOS</div>
+      <div class="press">▶ PRESS START</div>
+    </div>
+  </section>
+</div></div>
+<script src="_stage.js"></script>
+</body></html>

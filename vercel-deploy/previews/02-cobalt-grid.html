@@ -1,0 +1,80 @@
+﻿<!doctype html>
+<!-- 中文注释：候选 B · Cobalt Grid 风格 title slide，米白纸感 + 电光钴蓝网格 -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>候选 B · Cobalt Grid · AI 悬浮备忘录</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="_viewport-base.css"/>
+<style>
+:root{
+  --stage-bg:#eae7dd; --slide-bg:#f2efe6;
+  --ink:#111528; --ink-2:#4a5069; --ink-3:#8b90a5;
+  --cobalt:#1749ff; --cobalt-2:#3b6bff;
+  --line:rgba(17,21,40,.14);
+  --f-display:"Fraunces","Noto Sans SC",serif;
+  --f-body:"Inter","Noto Sans SC",sans-serif;
+  --f-mono:"JetBrains Mono",monospace;
+}
+.slide{background:var(--slide-bg);color:var(--ink);padding:80px 100px;font-family:var(--f-body);position:relative}
+/* 中文注释：底纹网格 */
+.slide::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:80px 80px;opacity:.55;mask-image:radial-gradient(ellipse at 30% 40%,black 30%,transparent 80%)}
+.top{position:relative;display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--f-mono);font-size:20px;color:var(--ink-2);letter-spacing:.08em;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:14px;color:var(--cobalt);font-weight:600}
+.brand-dot{width:22px;height:22px;background:var(--cobalt);border-radius:6px;box-shadow:6px 6px 0 var(--ink)}
+.chip{border:1px solid var(--ink);padding:6px 14px;border-radius:999px;color:var(--ink);font-size:16px}
+.grid{position:relative;display:grid;grid-template-columns:1fr 480px;gap:60px;align-items:end;margin-top:120px}
+.eyebrow{font-family:var(--f-mono);font-size:22px;letter-spacing:.3em;color:var(--cobalt);text-transform:uppercase;margin-bottom:36px}
+h1{font-family:var(--f-display);font-weight:900;font-size:190px;line-height:.92;letter-spacing:-.02em;margin:0;color:var(--ink)}
+h1 em{font-style:italic;color:var(--cobalt);font-weight:600}
+.lead{font-size:30px;line-height:1.5;color:var(--ink-2);margin-top:40px;max-width:1000px}
+/* 中文注释：右侧信息卡 */
+.card{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:32px;box-shadow:12px 12px 0 var(--cobalt);position:relative}
+.card h3{font-family:var(--f-display);font-size:32px;margin:0 0 20px;font-weight:600}
+.card .row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px dashed var(--line);font-size:18px}
+.card .row:last-child{border:0}
+.card .row b{color:var(--cobalt);font-family:var(--f-mono);font-weight:600}
+.bottom{position:relative;display:flex;justify-content:space-between;align-items:center;margin-top:60px;padding-top:28px;border-top:2px solid var(--ink);font-family:var(--f-mono);font-size:18px;color:var(--ink-2)}
+.pill{background:var(--cobalt);color:#fff;padding:8px 20px;border-radius:999px;font-weight:600;letter-spacing:.15em}
+@keyframes rise{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.slide.active .eyebrow,.slide.active h1,.slide.active .lead,.slide.active .card,.slide.active .bottom{animation:rise .9s both}
+.slide.active h1{animation-delay:.2s}
+.slide.active .lead{animation-delay:.45s}
+.slide.active .card{animation-delay:.6s}
+.slide.active .bottom{animation-delay:.75s}
+</style>
+</head>
+<body>
+<div class="deck-viewport"><div class="deck-stage">
+  <section class="slide">
+    <div class="top">
+      <div class="brand"><span class="brand-dot"></span> FLOATY · AI FLOATING MEMO</div>
+      <div class="chip">PROPOSAL · 001 / 07</div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="eyebrow">B. Cobalt Grid · 创意提案 title</div>
+        <h1>让备忘 <em>主动</em><br/>找上门。</h1>
+        <div class="lead">Floaty 是一款贴边悬浮、AI 自动分类的跨端备忘录，专门盘活收藏夹里那些吃灰的学习资料 —— 让每条备忘都有第二次被看见的机会。</div>
+      </div>
+      <div class="card">
+        <h3>项目速览</h3>
+        <div class="row"><span>类型</span><b>Productivity · AI</b></div>
+        <div class="row"><span>核心痛点</span><b>忘记打开</b></div>
+        <div class="row"><span>核心能力</span><b>悬浮 · AI · 提醒</b></div>
+        <div class="row"><span>目标周期</span><b>12 周 MVP</b></div>
+        <div class="row"><span>覆盖端</span><b>5 端小组件</b></div>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <div>WIN · MAC · iOS · ANDROID · HARMONYOS</div>
+      <div class="pill">v0.1 · 2026.07.05</div>
+    </div>
+  </section>
+</div></div>
+<script src="_stage.js"></script>
+</body></html>

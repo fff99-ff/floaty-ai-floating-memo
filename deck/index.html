@@ -1,0 +1,647 @@
+﻿<!doctype html>
+<!-- 中文注释：Floaty · AI 悬浮备忘录 · 完整创意提案 deck。
+     设计系统：Cobalt Grid（Japanese-magazine × riso 双色：奶油纸 + 电光钴蓝，永久 graph-paper 网格）。
+     骨架：frontend-slides · 1920x1080 固定舞台整体缩放。 -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Floaty · AI 悬浮备忘录 · 创意提案 (Cobalt Grid)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+/* 中文注释：frontend-slides · 固定 1920x1080 舞台（不重排，仅整体缩放） */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#dcd5c0}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:#dcd5c0}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:#F0EBDE}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:#F0EBDE}
+.slide.active{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+
+/* Cobalt Grid Design Tokens */
+:root{
+  --paper:#F0EBDE; --paper-2:#E6E0CE;
+  --ink:#1F2BE0; --ink-soft:#5560E5;
+  --grid:rgba(31,43,224,0.10);
+  --ink-faint:rgba(31,43,224,0.18);
+  --f-serif:"Newsreader","Noto Serif SC",Georgia,serif;
+  --f-sans:"Hanken Grotesk","Noto Sans SC",sans-serif;
+  --f-mono:"DM Mono",ui-monospace,monospace;
+  --edge:80px; --edge-in:160px; --pad-t:130px; --pad-b:130px;
+}
+/* 中文注释：graph-paper 永久网格 */
+.slide::before{content:"";position:absolute;inset:0;background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px),linear-gradient(to bottom,var(--grid) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:1}
+.chrome{position:absolute;left:var(--edge);right:var(--edge);z-index:5;font-family:var(--f-mono);color:var(--ink);font-size:14px;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.chrome.top{top:22px}
+.chrome.bot{bottom:22px}
+.chrome .brand{font-family:var(--f-sans);font-weight:600;letter-spacing:.18em}
+.chrome .brand::before{content:"■  ";color:var(--ink)}
+.hair-top{position:absolute;left:var(--edge);right:var(--edge);top:56px;height:1.5px;background:var(--ink);z-index:2;pointer-events:none}
+.hair-bot{position:absolute;left:var(--edge);right:var(--edge);bottom:56px;height:1.5px;background:var(--ink);z-index:2;pointer-events:none}
+
+.slide{color:var(--ink);font-family:var(--f-sans);font-weight:400}
+.slide h1,.slide h2,.slide h3,.slide h4{font-family:var(--f-serif);font-weight:400;color:var(--ink);margin:0;letter-spacing:-.005em}
+.slide h1{font-size:200px;line-height:.92;letter-spacing:-.01em}
+.slide h2{font-size:130px;line-height:1}
+.slide h3{font-size:82px;line-height:.98}
+.slide h4{font-size:36px;line-height:1.15}
+.slide em{font-style:italic}
+.micro{font-family:var(--f-sans);font-weight:600;font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink)}
+.mono{font-family:var(--f-mono);font-size:14px;letter-spacing:.06em;color:var(--ink)}
+.body{font-family:var(--f-sans);font-size:20px;line-height:1.55;color:var(--ink);max-width:960px}
+</style>
+</head>
+<body>
+<div class="deck-viewport"><div class="deck-stage" id="stage">
+<style>
+/* Pixel-Glitch 立柱 · Cobalt Grid 签名装饰 */
+.glitch{position:absolute;top:120px;bottom:120px;width:96px;display:flex;flex-direction:column;justify-content:space-between;z-index:3;pointer-events:none}
+.glitch.right{right:var(--edge)} .glitch.left{left:var(--edge)}
+.glitch b{display:block;background:var(--ink);height:14px}
+.glitch b:nth-child(1){width:60%} .glitch b:nth-child(2){width:96%} .glitch b:nth-child(3){width:32%}
+.glitch b:nth-child(4){width:84%} .glitch b:nth-child(5){width:48%} .glitch b:nth-child(6){width:100%}
+.glitch b:nth-child(7){width:26%} .glitch b:nth-child(8){width:72%} .glitch b:nth-child(9){width:40%}
+
+/* 通用容器 */
+.stage{position:absolute;inset:0;padding:var(--pad-t) var(--edge) var(--pad-b);z-index:4}
+.topbar{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:22px;border-bottom:1.5px solid var(--ink);margin-bottom:56px}
+.topbar h4{font-size:44px}
+
+/* Cover */
+.cover{position:absolute;inset:0;padding:var(--pad-t) var(--edge-in);z-index:4;display:flex;flex-direction:column;justify-content:space-between}
+.cover .eyebrow{display:flex;justify-content:space-between;align-items:center}
+.cover h1{font-size:230px;letter-spacing:-.012em;font-family:var(--f-serif)}
+.cover h1 em{font-style:italic;color:var(--ink-soft)}
+.cover .sub{display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:end}
+.cover .sub .lede{font-size:26px;line-height:1.5;max-width:900px}
+.cover .meta{display:grid;grid-template-columns:1fr 1fr;gap:20px 40px;padding-top:24px;border-top:1.5px solid var(--ink)}
+.cover .meta .k{font-family:var(--f-sans);font-weight:600;font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;margin-bottom:6px}
+.cover .meta .v{font-family:var(--f-serif);font-size:26px}
+
+/* TOC */
+.toc-grid{display:grid;grid-template-columns:220px 1fr;column-gap:80px}
+.toc-lead{font-family:var(--f-serif);font-size:44px;line-height:1.05}
+.toc-list{list-style:none;margin:0;padding:0}
+.toc-list li{display:grid;grid-template-columns:80px 1fr 200px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--ink-faint);gap:24px}
+.toc-list li .n{font-family:var(--f-mono);font-size:20px}
+.toc-list li .t{font-family:var(--f-serif);font-size:44px;letter-spacing:-.005em}
+.toc-list li .k{font-family:var(--f-sans);font-weight:600;font-size:12px;letter-spacing:.2em;text-transform:uppercase;text-align:right;color:var(--ink-soft)}
+
+/* Pain */
+.pain-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.pain-cell{padding:60px 40px 50px;border-left:1px solid var(--ink-faint);min-height:520px;display:flex;flex-direction:column;justify-content:space-between}
+.pain-cell:first-child{border-left:0}
+.pain-cell .num{font-family:var(--f-mono);font-size:20px}
+.pain-cell h3{font-size:64px;line-height:.98;margin-top:40px}
+.pain-cell .body{font-size:22px;margin-top:24px}
+.qr-mini{width:80px;height:80px;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);gap:2px;margin-top:36px}
+.qr-mini i{background:transparent}
+.qr-mini i.on{background:var(--ink)}
+
+/* Pillars */
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.pillar{padding:50px 32px;border-left:1px solid var(--ink-faint);min-height:560px;display:flex;flex-direction:column;justify-content:space-between}
+.pillar:first-child{border-left:0}
+.pillar .n{font-family:var(--f-mono);font-size:20px}
+.pillar h3{font-size:48px;line-height:1;margin-top:28px}
+.pillar .body{font-size:20px;margin-top:20px}
+.pillar .tag{font-family:var(--f-sans);font-weight:600;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);margin-top:30px}
+
+/* Feature */
+.feat{display:grid;grid-template-columns:1fr 700px;gap:80px;align-items:start}
+.feat h2{font-size:120px;line-height:.96}
+.feat h2 em{font-style:italic;color:var(--ink-soft)}
+.feat ul{list-style:none;margin:36px 0 0;padding:0}
+.feat ul li{display:grid;grid-template-columns:32px 1fr;gap:14px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--ink-faint);font-size:20px}
+.feat ul li .b{font-family:var(--f-mono);font-size:14px;color:var(--ink)}
+.viz-box{border:1.5px solid var(--ink);padding:34px;position:relative}
+.viz-box .cap{font-family:var(--f-mono);font-size:14px;letter-spacing:.06em;margin-bottom:20px;display:flex;justify-content:space-between}
+.viz-hint{font-family:var(--f-sans);font-weight:600;font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin-top:12px}
+.dock-bar{height:8px;background:var(--ink);width:180px;margin:16px 0 40px}
+.dock-panel{border:1px solid var(--ink);padding:20px}
+.dock-panel .row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--ink-faint);font-family:var(--f-mono);font-size:15px}
+.dock-panel .row:last-child{border:0}
+.dock-panel .row b{font-family:var(--f-sans);font-weight:600}
+
+.input-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:20px}
+.input-card{border:1.5px solid var(--ink);padding:36px 28px;min-height:320px;display:flex;flex-direction:column;justify-content:space-between}
+.input-card .k{font-family:var(--f-mono);font-size:14px}
+.input-card h4{font-size:52px;margin-top:10px}
+.input-card .body{font-size:18px}
+
+.tags-wrap{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+.tag-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.chip{border:1.5px solid var(--ink);padding:14px 22px;font-family:var(--f-serif);font-size:24px}
+.chip.fill{background:var(--ink);color:var(--paper)}
+.legend{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:14px}
+.legend li{display:grid;grid-template-columns:180px 1fr;gap:16px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--ink-faint);font-size:18px}
+.legend li .k{font-family:var(--f-mono);font-size:14px}
+.legend li .t{font-family:var(--f-serif);font-size:24px}
+
+.todo-grid{display:grid;grid-template-columns:1fr 720px;gap:80px}
+.todo{border:1.5px solid var(--ink);padding:32px 34px;background:var(--paper)}
+.todo .h{font-family:var(--f-mono);font-size:14px;display:flex;justify-content:space-between;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--ink-faint)}
+.todo .r{display:grid;grid-template-columns:28px 1fr 120px;align-items:center;padding:16px 0;border-bottom:1px solid var(--ink-faint);font-family:var(--f-serif);font-size:26px}
+.todo .r:last-child{border:0}
+.todo .box{width:16px;height:16px;border:1.5px solid var(--ink)}
+.todo .r.done .box{background:var(--ink)}
+.todo .r.done{color:var(--ink-soft)}
+.todo .t{font-family:var(--f-mono);font-size:14px;text-align:right}
+
+.rem-grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.rem{padding:44px 26px;border-left:1px solid var(--ink-faint);min-height:420px;display:flex;flex-direction:column;justify-content:space-between}
+.rem:first-child{border-left:0}
+.rem .k{font-family:var(--f-mono);font-size:14px}
+.rem h4{font-size:44px;margin-top:12px;line-height:1}
+.rem .body{font-size:16px}
+.no-voice{margin-top:40px;display:flex;justify-content:space-between;align-items:center;padding:22px 30px;background:var(--ink);color:var(--paper)}
+.no-voice .l{font-family:var(--f-sans);font-weight:600;font-size:14px;letter-spacing:.22em;text-transform:uppercase}
+.no-voice .r{font-family:var(--f-serif);font-size:26px}
+
+.plat{display:grid;grid-template-columns:repeat(5,1fr);border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.plat > div{padding:60px 24px 50px;border-left:1px solid var(--ink-faint);text-align:center;min-height:380px;display:flex;flex-direction:column;justify-content:space-between}
+.plat > div:first-child{border-left:0}
+.plat .p-name{font-family:var(--f-serif);font-size:56px}
+.plat .p-widget{font-family:var(--f-sans);font-weight:600;font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft)}
+.plat .p-n{font-family:var(--f-mono);font-size:20px}
+
+.road{display:grid;grid-template-columns:repeat(4,1fr);border-top:1.5px solid var(--ink);position:relative;margin-top:40px}
+.road > div{padding:24px 30px 50px;border-left:1px solid var(--ink-faint);position:relative;background:var(--paper);min-height:420px}
+.road > div:first-child{border-left:0}
+.road .dot{width:22px;height:22px;background:var(--ink);margin:0 auto 24px}
+.road .wk{font-family:var(--f-mono);font-size:16px;text-align:center}
+.road h4{font-size:44px;text-align:center;margin-top:12px;line-height:1}
+.road .body{font-size:17px;margin-top:20px;text-align:center;max-width:none}
+
+.met{display:grid;grid-template-columns:repeat(4,1fr);border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.met > div{padding:60px 30px;border-left:1px solid var(--ink-faint);min-height:440px;display:flex;flex-direction:column;justify-content:space-between}
+.met > div:first-child{border-left:0}
+.met .k{font-family:var(--f-mono);font-size:14px}
+.met .n{font-family:var(--f-serif);font-size:170px;line-height:.92;letter-spacing:-.02em}
+.met .n em{font-style:italic;color:var(--ink-soft);font-size:100px;letter-spacing:0}
+.met .lb{font-family:var(--f-sans);font-weight:600;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft)}
+
+.close{position:absolute;inset:0;padding:var(--pad-t) var(--edge-in);z-index:4;display:flex;flex-direction:column;justify-content:space-between}
+.close h2{font-size:190px;line-height:.98}
+.close h2 em{font-style:italic;color:var(--ink-soft)}
+.close .foot{display:grid;grid-template-columns:1fr 1fr 1fr;gap:60px;align-items:end;padding-top:32px;border-top:1.5px solid var(--ink)}
+.close .foot .k{font-family:var(--f-sans);font-weight:600;font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px}
+.close .foot .v{font-family:var(--f-serif);font-size:28px}
+
+/* 入场动画 */
+@keyframes rise{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.slide.active .anim{animation:rise .9s both}
+.slide.active .anim.d1{animation-delay:.1s}
+.slide.active .anim.d2{animation-delay:.25s}
+.slide.active .anim.d3{animation-delay:.4s}
+.slide.active .anim.d4{animation-delay:.55s}
+
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000;display:flex;gap:12px;font-family:"DM Mono",monospace;font-size:13px;color:#1F2BE0;background:rgba(240,235,222,.92);padding:8px 16px;border:1px solid rgba(31,43,224,.3);letter-spacing:.08em}
+.deck-controls button{all:unset;cursor:pointer;padding:2px 10px;border:1px solid rgba(31,43,224,.4);color:#1F2BE0}
+.deck-controls button:hover{background:#1F2BE0;color:#F0EBDE}
+.deck-controls .c{opacity:.7}
+</style>
+<!-- SLIDE 1 · COVER -->
+<section class="slide active" data-i="1">
+  <div class="hair-top"></div><div class="hair-bot"></div>
+  <div class="chrome top"><div class="brand">FLOATY / AI FLOATING MEMO</div><div>PROPOSAL · N°001 · 2026.07.05</div></div>
+  <div class="chrome bot"><div>SHANGHAI · CN</div><div>P. 01 / 13</div></div>
+  <div class="glitch right anim d3"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+  <div class="cover">
+    <div class="eyebrow anim d1">
+      <div class="micro">Volume 01 · Concept</div>
+      <div class="mono">A Trend Report on Passive Memory</div>
+    </div>
+    <div>
+      <div class="micro anim d1" style="margin-bottom:32px">Floaty · 悬浮备忘录 · Passive Memory OS</div>
+      <h1 class="anim d2">让备忘 <em>主动</em><br/>找上门。</h1>
+    </div>
+    <div class="sub">
+      <div class="lede anim d3">一款贴边悬浮、AI 自动分类的跨端备忘录，专门盘活那些收藏了却从未打开的学习资料 —— 让每一条备忘都拥有第二次被看见的机会。</div>
+      <div class="meta anim d4">
+        <div><div class="k">Category</div><div class="v">Productivity / AI</div></div>
+        <div><div class="k">Cycle</div><div class="v">12 Weeks MVP</div></div>
+        <div><div class="k">Platforms</div><div class="v">Win · Mac · iOS · Android · HarmonyOS</div></div>
+        <div><div class="k">Version</div><div class="v">v0.1 · 2026.07</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 2 · TOC -->
+<section class="slide" data-i="2">
+  <div class="hair-top"></div><div class="hair-bot"></div>
+  <div class="chrome top"><div class="brand">FLOATY</div><div>INDEX · N°002</div></div>
+  <div class="chrome bot"><div>目录 · TABLE OF CONTENTS</div><div>P. 02 / 13</div></div>
+  <div class="stage">
+    <div class="topbar anim d1"><h4>目录 · TABLE OF CONTENTS</h4><div class="mono">SEVEN CHAPTERS · 13 SLIDES</div></div>
+    <div class="toc-grid">
+      <div class="toc-lead anim d1">这份提案，<br/>要回答的<br/>七件事。</div>
+      <ol class="toc-list">
+        <li class="anim d2"><span class="n">01.</span><span class="t"><em>为什么</em>你的备忘录总在吃灰</span><span class="k">PAIN</span></li>
+        <li class="anim d2"><span class="n">02.</span><span class="t">Floaty 的四大支柱</span><span class="k">SOLUTION</span></li>
+        <li class="anim d3"><span class="n">03.</span><span class="t">五项能力 · 逐个拆开看</span><span class="k">FEATURES</span></li>
+        <li class="anim d3"><span class="n">04.</span><span class="t">五端一体的桌面小组件</span><span class="k">PLATFORMS</span></li>
+        <li class="anim d4"><span class="n">05.</span><span class="t">12 周从 0 到 1 路线图</span><span class="k">ROADMAP</span></li>
+        <li class="anim d4"><span class="n">06.</span><span class="t">我们想验证的四个指标</span><span class="k">METRICS</span></li>
+        <li class="anim d4"><span class="n">07.</span><span class="t">下一步 · 加入内测</span><span class="k">CTA</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 3 · PAIN -->
+<section class="slide" data-i="3">
+  <div class="hair-top"></div><div class="hair-bot"></div>
+  <div class="chrome top"><div class="brand">FLOATY</div><div>CH.01 · PAIN</div></div>
+  <div class="chrome bot"><div>三个反复出现的用户痛点</div><div>P. 03 / 13</div></div>
+  <div class="stage">
+    <div class="topbar anim d1"><h4><em>Ch.01 ·</em> 为什么你的备忘录总在吃灰</h4><div class="mono">FIELD OBSERVATION</div></div>
+    <div class="pain-grid anim d2">
+      <div class="pain-cell">
+        <div>
+          <div class="num">01 / PAIN</div>
+          <h3>记完<br/>就<em>忘打开</em></h3>
+          <p class="body">灵感、待办、学习资料统统被塞进备忘录，然后…被彻底忘记。缺少「主动送到眼前」的机制。</p>
+        </div>
+        <div class="qr-mini">
+          <i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i>
+          <i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i>
+          <i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i>
+          <i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i>
+          <i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i>
+          <i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i>
+        </div>
+      </div>
+      <div class="pain-cell">
+        <div>
+          <div class="num">02 / PAIN</div>
+          <h3>笔记<br/><em>杂乱</em>难消化</h3>
+          <p class="body">语音、截图、飞书片段一股脑塞在一起，需要再花一次力气分类整理，绝大多数人根本不会去做。</p>
+        </div>
+        <div class="qr-mini">
+          <i></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i>
+          <i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i>
+          <i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i>
+          <i class="on"></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i>
+          <i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i>
+          <i class="on"></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i>
+        </div>
+      </div>
+      <div class="pain-cell">
+        <div>
+          <div class="num">03 / PAIN</div>
+          <h3>收藏<br/><em>≠</em> 学过</h3>
+          <p class="body">课程、公众号、教程链接躺在收藏夹永久吃灰，没人提醒也没人盘活，白白错过一段成长。</p>
+        </div>
+        <div class="qr-mini">
+          <i class="on"></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i>
+          <i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i>
+          <i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i>
+          <i></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i>
+          <i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i>
+          <i></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- SLIDE 4 · PILLARS -->
+<section class="slide" data-i="4">
+  <div class="hair-top"></div><div class="hair-bot"></div>
+  <div class="chrome top"><div class="brand">FLOATY</div><div>CH.02 · SOLUTION</div></div>
+  <div class="chrome bot"><div>Floaty 的四大支柱</div><div>P. 04 / 13</div></div>
+  <div class="stage">
+    <div class="topbar anim d1"><h4><em>Ch.02 ·</em> 四大支柱</h4><div class="mono">DESIGN PRINCIPLES</div></div>
+    <p class="body anim d1" style="font-size:26px;font-family:var(--f-serif);max-width:1400px;margin-bottom:56px">
+      「<em>不用打开也能看到，看到就能被 AI 消化，消化后还能主动提醒你去做。</em>」这是 Floaty 的第一性原理。
+    </p>
+    <div class="pillars anim d2">
+      <div class="pillar">
+        <div><div class="n">01 / PILLAR</div><h3>高触达<br/>悬浮</h3></div>
+        <div><p class="body">贴边收纳 + 桌面小组件，被动看到内容，彻底告别「忘记打开」。</p><div class="tag">Ambient · UI</div></div>
+      </div>
+      <div class="pillar">
+        <div><div class="n">02 / PILLAR</div><h3>多渠道<br/>输入</h3></div>
+        <div><p class="body">打字、语音、飞书同步，随手一记，AI 帮你消化。</p><div class="tag">Capture · Layer</div></div>
+      </div>
+      <div class="pillar">
+        <div><div class="n">03 / PILLAR</div><h3>AI 自动<br/>整理</h3></div>
+        <div><p class="body">自动分类、提炼待办、盘活学习链接，让内容自己长脑子。</p><div class="tag">Cognition · Layer</div></div>
+      </div>
+      <div class="pillar">
+        <div><div class="n">04 / PILLAR</div><h3>无声化<br/>提醒</h3></div>
+        <div><p class="body">弹窗 · 角标 · 通知栏 · 悬浮闪烁 —— 禁用语音，安静但绕不开。</p><div class="tag">Delivery · Layer</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 5 · Feature 01 · Float Window -->
+<section class="slide" data-i="5">
+  <div class="hair-top"></div><div class="hair-bot"></div>
+  <div class="chrome top"><div class="brand">FLOATY</div><div>CH.03 · FEATURE 01</div></div>
+  <div class="chrome bot"><div>Feature 01 · 桌面悬浮窗</div><div>P. 05 / 13</div></div>
+  <div class="stage">
+    <div class="topbar anim d1"><h4><em>03.1 ·</em> 桌面悬浮窗</h4><div class="mono">AMBIENT LAYER</div></div>
+    <div class="feat">
+      <div>
+        <div class="micro anim d1" style="margin-bottom:20px">Feature 01 / 05</div>
+        <h2 class="anim d2">贴边即隐，<br/><em>悬浮即现。</em></h2>
+        <p class="body anim d3" style="margin-top:32px;font-size:22px">让备忘录从「主动打开」变成「被动看见」——是 Floaty 一切能力的地基。</p>
+        <ul class="anim d3">
+          <li><span class="b">→</span><span>拖至屏幕边缘 · 自动收缩为 6px 窄条</span></li>
+          <li><span class="b">→</span><span>鼠标悬浮 300ms · 优雅展开完整清单</span></li>
+          <li><span class="b">→</span><span>半透明毛玻璃 · 不遮挡桌面主任务</span></li>
+          <li><span class="b">→</span><span>置顶 / 穿透 / 多屏漂移 · 全部可配</span></li>
+        </ul>
+      </div>
+      <div class="viz-box anim d4">
+        <div class="cap"><span>■ FIG.01 · 悬浮窗形态</span><span>1 : 1</span></div>
+        <div class="viz-hint">01 · 收纳态 (docked)</div>
+        <div class="dock-bar"></div>
+        <div class="viz-hint">02 · 展开态 (hover)</div>
+        <div class="dock-panel">
+          <div class="row"><b>今日 3 条待办</b><span>10:00 / 14:00 / 20:00</span></div>
+          <div class="row"><span>📞 客户电话</span><span>10:00</span></div>
+          <div class="row"><span>📊 周报</span><span>14:00</span></div>
+          <div class="row"><span>🎓 打开 LangChain 教程</span><span>20:00</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 6 · Feature 02 · Input -->
+<section class="slide" data-i="6">
+  <div class="hair-top"></div><div class="hair-bot"></div>
+  <div class="chrome top"><div class="brand">FLOATY</div><div>CH.03 · FEATURE 02</div></div>
+  <div class="chrome bot"><div>Feature 02 · 三渠道输入</div><div>P. 06 / 13</div></div>
+  <div class="stage">
+    <div class="topbar anim d1"><h4><em>03.2 ·</em> 三渠道输入</h4><div class="mono">CAPTURE LAYER</div></div>
+    <div class="anim d1" style="display:grid;grid-template-columns:520px 1fr;gap:80px;align-items:end;margin-bottom:40px">
+      <h2 style="font-size:100px">从「记」<br/>到「进」<br/><em>零摩擦。</em></h2>
+      <p class="body" style="font-size:22px">不管你在什么场景，都能用最顺手的方式把想法塞进 Floaty —— 全局快捷键 <span class="mono">Ctrl + Shift + N</span> 一键呼出。</p>
+    </div>
+    <div class="input-grid anim d2">
+      <div class="input-card">
+        <div><div class="k">01 / INPUT · KEYBOARD</div><h4>⌨️ 手动<br/>键入</h4></div>
+        <p class="body">全局快捷键即刻呼出，Markdown 语法开箱即用，粘贴链接自动抓标题 + 缩略图。</p>
+      </div>
+      <div class="input-card">
+        <div><div class="k">02 / INPUT · VOICE</div><h4>🎤 语音<br/>转文字</h4></div>
+        <p class="body">断网可用的离线 ASR，边走边说；AI 自动断句、去口水词，保留原意。</p>
+      </div>
+      <div class="input-card">
+        <div><div class="k">03 / INPUT · LARK</div><h4>📥 飞书<br/>同步</h4></div>
+        <p class="body">绑定飞书文档 / 消息 / 妙记，一键导入原文与摘要，工作流零切换。</p>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- SLIDE 7 · Feature 03 · AI Tags -->
+<section class="slide" data-i="7">
+  <div class="hair-top"></div><div class="hair-bot"></div>
+  <div class="chrome top"><div class="brand">FLOATY</div><div>CH.03 · FEATURE 03</div></div>
+  <div class="chrome bot"><div>Feature 03 · AI 三大标签</div><div>P. 07 / 13</div></div>
+  <div class="stage">
+    <div class="topbar anim d1"><h4><em>03.3 ·</em> AI 三大标签</h4><div class="mono">COGNITION · TAG</div></div>
+    <div class="tags-wrap">
+      <div class="anim d2">
+        <div class="micro" style="margin-bottom:20px">Feature 03 / 05</div>
+        <h2 style="font-size:110px">工作 <em>·</em> 生活<br/><em>·</em> 闲置学习。</h2>
+        <p class="body" style="margin-top:32px;font-size:22px">Floaty 自动识别关键词，把内容分到三个「桶」里。<em>闲置学习</em>是我们特意开的一栏 —— 专门收纳那些吃灰的收藏。</p>
+        <div class="tag-row" style="margin-top:32px">
+          <span class="chip">💼 周会准备</span>
+          <span class="chip">🛒 买猫粮</span>
+          <span class="chip fill">🎓 LangChain 教程</span>
+          <span class="chip">📊 Q3 汇报</span>
+          <span class="chip fill">📕《认知觉醒》</span>
+          <span class="chip">🎂 妈妈生日</span>
+          <span class="chip fill">🔗 Prompt 收藏</span>
+          <span class="chip">✉️ 回邮件</span>
+        </div>
+      </div>
+      <div class="anim d3">
+        <div class="viz-box">
+          <div class="cap"><span>■ FIG.02 · 分类规则</span><span>3 CATEGORIES</span></div>
+          <ul class="legend">
+            <li><span class="k">CAT · 01</span><span><span class="t"><em>💼 工作</em></span><br/><span style="font-size:14px;color:var(--ink-soft)">会议 · KPI · 任务 · 汇报</span></span></li>
+            <li><span class="k">CAT · 02</span><span><span class="t"><em>🌱 生活</em></span><br/><span style="font-size:14px;color:var(--ink-soft)">购物 · 家务 · 行程 · 亲友</span></span></li>
+            <li><span class="k">CAT · 03</span><span><span class="t"><em>🎓 闲置学习</em></span><br/><span style="font-size:14px;color:var(--ink-soft)">教程链接 · 收藏文章 · 待读书籍</span></span></li>
+          </ul>
+          <p class="body" style="margin-top:24px;font-size:15px;font-family:var(--f-mono)">✍ 支持一键手改标签，AI 从你的修改中持续学习。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 8 · Feature 04 · AI Todo -->
+<section class="slide" data-i="8">
+  <div class="hair-top"></div><div class="hair-bot"></div>
+  <div class="chrome top"><div class="brand">FLOATY</div><div>CH.03 · FEATURE 04</div></div>
+  <div class="chrome bot"><div>Feature 04 · AI 提炼待办</div><div>P. 08 / 13</div></div>
+  <div class="stage">
+    <div class="topbar anim d1"><h4><em>03.4 ·</em> AI 提炼待办</h4><div class="mono">COGNITION · EXTRACT</div></div>
+    <div class="todo-grid">
+      <div class="anim d2">
+        <div class="micro" style="margin-bottom:20px">Feature 04 / 05</div>
+        <h2 style="font-size:100px">一坨字，<br/>变成<br/><em>一份清单。</em></h2>
+        <p class="body" style="margin-top:32px;font-size:22px">把长长的会议记录、语音口述扔进来，AI 会自动拆成一条条可勾选的行动项。</p>
+        <ul class="anim d3" style="list-style:none;padding:0;margin-top:36px">
+          <li style="padding:12px 0;border-bottom:1px solid var(--ink-faint);font-size:20px"><span class="mono">→</span>&nbsp;&nbsp;关键动词识别 · 生成结构化 To-Do</li>
+          <li style="padding:12px 0;border-bottom:1px solid var(--ink-faint);font-size:20px"><span class="mono">→</span>&nbsp;&nbsp;自动提取时间 / 人物 / 地点字段</li>
+          <li style="padding:12px 0;border-bottom:1px solid var(--ink-faint);font-size:20px"><span class="mono">→</span>&nbsp;&nbsp;关键学习链接自动绑定「盘活提醒」</li>
+          <li style="padding:12px 0;font-size:20px"><span class="mono">→</span>&nbsp;&nbsp;一键同步到飞书任务 / 系统日历</li>
+        </ul>
+      </div>
+      <div class="anim d3">
+        <div class="todo">
+          <div class="h"><span>■ AI OUTPUT · FROM VOICE NOTE</span><span>0.8s</span></div>
+          <div class="r done"><div class="box"></div><div>联系张总确认周五方案</div><div class="t">DONE</div></div>
+          <div class="r"><div class="box"></div><div>10:30 部门站会 · 汇报进度</div><div class="t">TODAY</div></div>
+          <div class="r"><div class="box"></div><div>下班前 · <em>打开 LangChain 教程</em></div><div class="t">RE-ACT</div></div>
+          <div class="r"><div class="box"></div><div>周日前读完《认知觉醒》第 3 章</div><div class="t">WEEK</div></div>
+          <div class="r"><div class="box"></div><div>周五约客户 · 复盘会议</div><div class="t">FRI</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 9 · Feature 05 · Silent Reminder -->
+<section class="slide" data-i="9">
+  <div class="hair-top"></div><div class="hair-bot"></div>
+  <div class="chrome top"><div class="brand">FLOATY</div><div>CH.03 · FEATURE 05</div></div>
+  <div class="chrome bot"><div>Feature 05 · 无声化提醒矩阵</div><div>P. 09 / 13</div></div>
+  <div class="stage">
+    <div class="topbar anim d1"><h4><em>03.5 ·</em> 无声化提醒矩阵</h4><div class="mono">DELIVERY LAYER</div></div>
+    <div class="anim d1" style="display:grid;grid-template-columns:520px 1fr;gap:80px;align-items:end;margin-bottom:20px">
+      <h2 style="font-size:96px">高触达，<br/><em>零打扰。</em></h2>
+      <p class="body" style="font-size:22px">严格禁用语音播报 —— 只用四种视觉与触觉通道，安静但绕不开。支持按天 / 周 / 月循环提醒，随时暂停。</p>
+    </div>
+    <div class="rem-grid anim d2">
+      <div class="rem"><div><div class="k">01 / CH</div><h4>🖥<br/>桌面弹窗</h4></div><p class="body">中央模态窗，可设置勿扰时段与快速稍后提醒。</p></div>
+      <div class="rem"><div><div class="k">02 / CH</div><h4>🔴<br/>红点角标</h4></div><p class="body">Dock / Taskbar 角标计数，眼角余光即可感知。</p></div>
+      <div class="rem"><div><div class="k">03 / CH</div><h4>📱<br/>系统通知</h4></div><p class="body">通知栏分组折叠，支持行内快速回复与勾选完成。</p></div>
+      <div class="rem"><div><div class="k">04 / CH</div><h4>✨<br/>悬浮闪烁</h4></div><p class="body">悬浮条呼吸式闪烁 3 秒，静默但不可忽视。</p></div>
+    </div>
+    <div class="no-voice anim d3">
+      <div class="l">■ HARD CONSTRAINT</div>
+      <div class="r"><em>0</em> 次语音播报 · 永不例外</div>
+    </div>
+  </div>
+</section>
+<!-- SLIDE 10 · Platforms -->
+<section class="slide" data-i="10">
+  <div class="hair-top"></div><div class="hair-bot"></div>
+  <div class="chrome top"><div class="brand">FLOATY</div><div>CH.04 · PLATFORMS</div></div>
+  <div class="chrome bot"><div>五端一体 · Cross-Platform</div><div>P. 10 / 13</div></div>
+  <div class="stage">
+    <div class="topbar anim d1"><h4><em>Ch.04 ·</em> 五端一体</h4><div class="mono">FIVE PLATFORMS · ONE MEMORY</div></div>
+    <p class="body anim d1" style="font-size:24px;font-family:var(--f-serif);max-width:1400px;margin-bottom:56px">
+      桌面与移动无缝穿梭。系统级引导，一键把 Floaty 小组件放到你最常看的位置。
+    </p>
+    <div class="plat anim d2">
+      <div><div><div class="p-n">01</div><div class="micro" style="margin-top:8px">Desktop</div></div><div class="p-name">Windows</div><div class="p-widget">悬浮窗 · 磁贴</div></div>
+      <div><div><div class="p-n">02</div><div class="micro" style="margin-top:8px">Desktop</div></div><div class="p-name">macOS</div><div class="p-widget">灵动岛式吸边</div></div>
+      <div><div><div class="p-n">03</div><div class="micro" style="margin-top:8px">Mobile</div></div><div class="p-name">iOS</div><div class="p-widget">灵动岛 · 小组件</div></div>
+      <div><div><div class="p-n">04</div><div class="micro" style="margin-top:8px">Mobile</div></div><div class="p-name">Android</div><div class="p-widget">桌面小组件</div></div>
+      <div><div><div class="p-n">05</div><div class="micro" style="margin-top:8px">Mobile</div></div><div class="p-name">HarmonyOS</div><div class="p-widget">万能卡片</div></div>
+    </div>
+    <p class="mono anim d3" style="margin-top:40px;text-align:center">■ 一次记录，五端同步 · 端到端加密 · 冲突自动合并</p>
+  </div>
+</section>
+
+<!-- SLIDE 11 · Roadmap -->
+<section class="slide" data-i="11">
+  <div class="hair-top"></div><div class="hair-bot"></div>
+  <div class="chrome top"><div class="brand">FLOATY</div><div>CH.05 · ROADMAP</div></div>
+  <div class="chrome bot"><div>12 周 · 从 0 到 1</div><div>P. 11 / 13</div></div>
+  <div class="stage">
+    <div class="topbar anim d1"><h4><em>Ch.05 ·</em> 12 周 · 从 0 到 1</h4><div class="mono">FOUR PHASES · TWELVE WEEKS</div></div>
+    <p class="body anim d1" style="font-size:22px;font-family:var(--f-serif);max-width:1400px">
+      先跑通「悬浮 + 输入 + AI 分类 + 无声提醒」最小闭环，再逐步补齐生态。
+    </p>
+    <div class="road anim d2">
+      <div>
+        <div class="dot"></div>
+        <div class="wk">WEEK 01 — 03</div>
+        <h4><em>MVP</em><br/>骨架</h4>
+        <p class="body">Windows 悬浮窗<br/>键入 · 本地存储<br/>基础定时提醒</p>
+      </div>
+      <div>
+        <div class="dot"></div>
+        <div class="wk">WEEK 04 — 06</div>
+        <h4><em>AI</em><br/>大脑</h4>
+        <p class="body">三分类 · 待办提炼<br/>学习链接盘活<br/>手改标签学习</p>
+      </div>
+      <div>
+        <div class="dot"></div>
+        <div class="wk">WEEK 07 — 09</div>
+        <h4>多端<br/><em>&amp; 飞书</em></h4>
+        <p class="body">安卓 / iOS 小组件<br/>飞书导入 · 云同步<br/>系统通知集成</p>
+      </div>
+      <div>
+        <div class="dot"></div>
+        <div class="wk">WEEK 10 — 12</div>
+        <h4>打磨<br/><em>发布</em></h4>
+        <p class="body">体验优化<br/>Mac / 鸿蒙适配<br/>公测发布 · 内测招募</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 12 · Metrics -->
+<section class="slide" data-i="12">
+  <div class="hair-top"></div><div class="hair-bot"></div>
+  <div class="chrome top"><div class="brand">FLOATY</div><div>CH.06 · METRICS</div></div>
+  <div class="chrome bot"><div>MVP 上线 3 个月内目标</div><div>P. 12 / 13</div></div>
+  <div class="stage">
+    <div class="topbar anim d1"><h4><em>Ch.06 ·</em> 我们想验证的四个指标</h4><div class="mono">3-MONTH GOALS · POST-MVP</div></div>
+    <p class="body anim d1" style="font-size:22px;font-family:var(--f-serif);max-width:1400px;margin-bottom:50px">
+      如果 Floaty 真的解决了「忘记打开」这件事，这四个数字应该会先亮起来。
+    </p>
+    <div class="met anim d2">
+      <div><div class="k">METRIC · 01</div><div><div class="n">↑<em> </em>5<em>×</em></div><div class="lb">备忘查看频次</div></div></div>
+      <div><div class="k">METRIC · 02</div><div><div class="n">80<em>%</em></div><div class="lb">吃灰学习链接被重新点开</div></div></div>
+      <div><div class="k">METRIC · 03</div><div><div class="n">&lt;60<em>MB</em></div><div class="lb">桌面端常驻内存</div></div></div>
+      <div><div class="k">METRIC · 04</div><div><div class="n">0</div><div class="lb">次语音打扰</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 13 · Closing -->
+<section class="slide" data-i="13">
+  <div class="hair-top"></div><div class="hair-bot"></div>
+  <div class="chrome top"><div class="brand">FLOATY</div><div>CH.07 · CTA</div></div>
+  <div class="chrome bot"><div>Colophon · 2026.07.05</div><div>P. 13 / 13 · FIN</div></div>
+  <div class="glitch left anim d3"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+  <div class="close">
+    <div class="micro anim d1">Colophon · Let&#39;s Float</div>
+    <div class="anim d2">
+      <h2>让备忘录，<br/><em>主动飘到<br/>你眼前。</em></h2>
+      <p class="body anim d3" style="font-size:24px;margin-top:36px;max-width:1200px">
+        Floaty 不是又一个更漂亮的笔记 App，而是一层「主动送达」的记忆外挂。<br/>
+        贴边、悬浮、无声、被 AI 消化过 —— 每一条内容都拥有第二次被看见的机会。
+      </p>
+    </div>
+    <div class="foot anim d4">
+      <div><div class="k">Next Step</div><div class="v">📩 加入内测名单</div></div>
+      <div><div class="k">Team</div><div class="v">Floaty Studio · 2026</div></div>
+      <div><div class="k">Contact</div><div class="v">hello@floaty.memo</div></div>
+    </div>
+  </div>
+</section>
+
+</div></div>
+
+<div class="deck-controls">
+  <button id="prev">←</button>
+  <span class="c" id="pn">01 / 13</span>
+  <button id="next">→</button>
+  <span class="c">← → · Space</span>
+</div>
+
+<script>
+// 中文注释：舞台整体缩放 + 翻页控制
+(function(){
+  const stage = document.getElementById('stage');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let i = 0;
+  function fit(){
+    const w = window.innerWidth, h = window.innerHeight;
+    const s = Math.min(w/1920, h/1080);
+    stage.style.transform = 'translate('+((w-1920*s)/2)+'px,'+((h-1080*s)/2)+'px) scale('+s+')';
+  }
+  function show(n){
+    if(n<0||n>=slides.length) return;
+    slides[i].classList.remove('active');
+    void slides[n].offsetWidth;
+    slides[n].classList.add('active');
+    i = n;
+    document.getElementById('pn').textContent = String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+  }
+  window.addEventListener('resize', fit);
+  document.getElementById('prev').onclick = function(){ show(i-1); };
+  document.getElementById('next').onclick = function(){ show(i+1); };
+  document.addEventListener('keydown', function(e){
+    if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();show(i+1);}
+    else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();show(i-1);}
+    else if(e.key==='Home'){show(0);}
+    else if(e.key==='End'){show(slides.length-1);}
+  });
+  var wheelLock=false;
+  document.addEventListener('wheel', function(e){
+    if(Math.abs(e.deltaY)<20) return;
+    e.preventDefault();
+    if(wheelLock) return;
+    wheelLock=true;
+    setTimeout(function(){wheelLock=false;},700);
+    if(e.deltaY>0) show(i+1); else show(i-1);
+  },{passive:false});
+  fit();
+})();
+</script>
+</body></html>

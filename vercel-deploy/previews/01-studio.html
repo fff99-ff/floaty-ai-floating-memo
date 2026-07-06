@@ -1,0 +1,64 @@
+﻿<!doctype html>
+<!-- 中文注释：候选 A · Studio 风格 title slide，黑底 + 电光黄 + Barlow 900 巨字 -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>候选 A · Studio · AI 悬浮备忘录</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700;900&family=IBM+Plex+Mono:wght@300;400;500&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="_viewport-base.css"/>
+<style>
+/* 中文注释：Studio 模板设计变量 */
+:root{
+  --stage-bg:#0a0a0a; --slide-bg:#1c1c1c;
+  --fg:#f5d200; --fg-2:rgba(245,210,0,.58); --fg-3:rgba(245,210,0,.32);
+  --border:#2e2e2c;
+  --f-display:"Barlow","Noto Sans SC",sans-serif;
+  --f-mono:"IBM Plex Mono",monospace;
+}
+.slide{background:var(--slide-bg);color:var(--fg);font-family:var(--f-display);padding:96px 120px;display:flex;flex-direction:column;justify-content:space-between}
+/* 顶部 chrome */
+.top{display:flex;justify-content:space-between;align-items:center;font-family:var(--f-mono);font-size:20px;color:var(--fg-2);letter-spacing:.12em;text-transform:uppercase}
+.top .brand{color:var(--fg)}
+.top .brand::before{content:"■ ";color:var(--fg)}
+.mid{display:flex;flex-direction:column;gap:34px}
+.eyebrow{font-family:var(--f-mono);font-size:26px;letter-spacing:.35em;color:var(--fg-2);text-transform:uppercase}
+h1{font-weight:900;font-size:260px;line-height:.86;letter-spacing:-.03em;margin:0}
+h1 .stroke{-webkit-text-stroke:2px var(--fg);color:transparent}
+.lead{max-width:1200px;font-family:"Noto Sans SC",sans-serif;font-weight:400;font-size:34px;line-height:1.5;color:var(--fg-2);margin-top:20px}
+.bottom{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--border);padding-top:32px;font-family:var(--f-mono);font-size:22px;color:var(--fg-2)}
+.bottom > div{border-left:1px solid var(--border);padding:0 24px}
+.bottom > div:first-child{border-left:0;padding-left:0}
+.bottom .k{font-size:14px;letter-spacing:.25em;color:var(--fg-3);text-transform:uppercase;margin-bottom:10px}
+.bottom .v{color:var(--fg);font-size:26px}
+/* 巨字入场动画 */
+@keyframes slideUp{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}
+.slide.active .eyebrow{animation:slideUp .8s .1s both}
+.slide.active h1{animation:slideUp 1s .3s both}
+.slide.active .lead{animation:slideUp .8s .6s both}
+.slide.active .bottom{animation:slideUp .8s .8s both}
+</style>
+</head>
+<body>
+<div class="deck-viewport"><div class="deck-stage">
+  <section class="slide">
+    <div class="top">
+      <div class="brand">FLOATY / AI FLOATING MEMO</div>
+      <div>PROPOSAL · 001</div>
+    </div>
+    <div class="mid">
+      <div class="eyebrow">A. STUDIO · 创意提案 title</div>
+      <h1>贴边<br/><span class="stroke">悬浮</span>，主动被看见。</h1>
+      <div class="lead">一款让你「不用记得打开」的桌面 AI 悬浮备忘录。贴边低干扰、AI 自动分类、专门盘活吃灰学习资料 —— 每条备忘都有第二次被看见的机会。</div>
+    </div>
+    <div class="bottom">
+      <div><div class="k">Category</div><div class="v">Productivity · AI</div></div>
+      <div><div class="k">Platforms</div><div class="v">Win / Mac / iOS / And / HM</div></div>
+      <div><div class="k">Version</div><div class="v">v0.1 Concept</div></div>
+      <div><div class="k">Date</div><div class="v">2026 · 07 · 05</div></div>
+    </div>
+  </section>
+</div></div>
+<script src="_stage.js"></script>
+</body></html>
