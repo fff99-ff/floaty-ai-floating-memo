@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>FloatMemo 飞书同步诊断</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; padding: 24px; min-height: 100vh; }
+    h1 { font-size: 20px; margin-bottom: 4px; color: #38bdf8; }
+    .subtitle { color: #64748b; font-size: 13px; margin-bottom: 24px; }
+    .card { background: #1e293b; border-radius: 12px; padding: 20px; margin-bottom: 16px; border: 1px solid #334155; }
+    .card-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .step-num { background: #334155; color: #38bdf8; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+    .status-pass { color: #4ade80; }
+    .status-fail { color: #f87171; }
+    .status-wait { color: #fbbf24; }
+    .status-skip { color: #64748b; }
+    pre { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; font-size: 12px; line-height: 1.6; overflow-x: auto; white-space: pre-wrap; word-break: break-all; max-height: 300px; overflow-y: auto; color: #94a3b8; }
+    .config-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #334155; font-size: 13px; }
+    .config-row:last-child { border-bottom: none; }
+    .config-key { color: #64748b; }
+    .config-val { color: #e2e8f0; font-family: monospace; }
+    .config-val.empty { color: #f87171; }
+    .config-val.set { color: #4ade80; }
+    button { background: #0ea5e9; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+    button:hover { background: #0284c7; }
+    button:disabled { background: #334155; cursor: not-allowed; }
+    button.danger { background: #dc2626; }
+    button.danger:hover { background: #b91c1c; }
+    .btn-row { display: flex; gap: 12px; margin-bottom: 16px; }
+    .result-line { padding: 4px 0; font-size: 13px; }
+    .result-line.ok { color: #4ade80; }
+    .result-line.err { color: #f87171; }
+    .result-line.info { color: #94a3b8; }
+    .result-line.warn { color: #fbbf24; }
+    #log { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px; line-height: 1.8; }
+    .hidden { display: none; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .badge.ok { background: rgba(74,222,128,0.15); color: #4ade80; }
+    .badge.err { background: rgba(248,113,113,0.15); color: #f87171; }
+    .badge.wait { background: rgba(251,191,36,0.15); color: #fbbf24; }
+  </style>
+</head>
+<body>
+  <h1>FloatMemo 飞书同步诊断</h1>
+  <p class="subtitle">逐步排查飞书 API 连接问题，定位同步失败根因</p>
+
+  <div class="btn-row">
+    <button id="btn-run-all">一键诊断</button>
+    <button id="btn-clear">清空日志</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span class="step-num">0</span>
+      <span>配置检查</span>
+      <span class="badge wait" id="badge-0">待检测</span>
+    </div>
+    <div id="config-display"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span class="step-num">1</span>
+      <span>获取飞书 Token</span>
+      <span class="badge wait" id="badge-1">待检测</span>
+    </div>
+    <pre id="result-1">点击"一键诊断"开始...</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span class="step-num">2</span>
+      <span>查询表格记录</span>
+      <span class="badge wait" id="badge-2">待检测</span>
+    </div>
+    <pre id="result-2">等待 Step 1...</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span class="step-num">3</span>
+      <span>创建测试记录</span>
+      <span class="badge wait" id="badge-3">待检测</span>
+    </div>
+    <pre id="result-3">等待 Step 2...</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span class="step-num">4</span>
+      <span>本地备忘数据</span>
+      <span class="badge wait" id="badge-4">待检测</span>
+    </div>
+    <pre id="result-4">等待检测...</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>完整日志</span></div>
+    <div id="log"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>快捷操作</span></div>
+    <div class="btn-row">
+      <button id="btn-test-conn">测试连接</button>
+      <button id="btn-first-push">首次全量推送</button>
+      <button id="btn-sync-now">立即同步</button>
+      <button id="btn-full-test" style="background:#dc2626;">完整同步测试</button>
+      <button id="btn-debug-cfg" style="background:#7c3aed;">检查 Background 配置</button>
+    </div>
+    <pre id="result-action" style="margin-top:8px;"></pre>
+  </div>
+
+  <script src="debug.js"></script>
+</body>
+</html>

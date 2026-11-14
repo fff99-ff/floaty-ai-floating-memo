@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  width: 320px;
+  height: 420px;
+  max-height: 600px;
+  font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* ===== 日间模式（默认） ===== */
+body.light {
+  background: #f8f9fc;
+  color: #1e293b;
+}
+body.light .header { border-bottom: 1px solid rgba(0,0,0,0.06); }
+body.light .brand { color: #00b4d8; text-shadow: none; }
+body.light .settings-btn { background: rgba(0,0,0,0.04); color: #64748b; }
+body.light .settings-btn:hover { background: rgba(0,0,0,0.08); color: #1e293b; }
+body.light .stat-card { background: rgba(255,255,255,0.85); border: 1px solid rgba(0,0,0,0.06); box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+body.light .stat-label { color: #94a3b8; }
+body.light .q-input { background: #fff; border: 1px solid rgba(0,0,0,0.08); color: #1e293b; }
+body.light .q-input::placeholder { color: #94a3b8; }
+body.light .q-input:focus { border-color: rgba(0,180,216,0.4); box-shadow: 0 0 0 3px rgba(0,180,216,0.08); }
+body.light .memo-item:hover { background: rgba(0,0,0,0.03); }
+body.light .memo-item.completed { opacity: 0.4; }
+body.light .m-checkbox { border: 1.5px solid rgba(0,0,0,0.12); background: #fff; }
+body.light .m-checkbox:hover { border-color: rgba(0,214,143,0.5); }
+body.light .m-text { color: #334155; }
+body.light .m-tag.work { background: rgba(0,180,216,0.08); color: #0097b2; }
+body.light .m-tag.life { background: rgba(0,214,143,0.08); color: #008a5a; }
+body.light .m-tag.learn { background: rgba(168,85,247,0.08); color: #7c3aed; }
+body.light .memo-list::-webkit-scrollbar-thumb { background: rgba(0,180,216,0.15); }
+body.light .empty { color: #94a3b8; }
+body.light .footer { border-top: 1px solid rgba(0,0,0,0.05); }
+body.light .footer-text { color: #94a3b8; }
+body.light .footer-link { color: #00b4d8; }
+body.light .theme-btn svg { stroke: #64748b; }
+body.light .theme-btn:hover svg { stroke: #f59e0b; }
+
+/* ===== 夜间模式 ===== */
+body.dark {
+  background: #0a0a1a;
+  color: rgba(255,255,255,0.9);
+}
+body.dark .header { border-bottom: 1px solid rgba(255,255,255,0.06); }
+body.dark .brand { color: #00d4ff; text-shadow: 0 0 8px rgba(0,212,255,0.4); }
+body.dark .settings-btn { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.5); }
+body.dark .settings-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+body.dark .stat-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); }
+body.dark .stat-label { color: rgba(255,255,255,0.4); }
+body.dark .q-input { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #fff; }
+body.dark .q-input::placeholder { color: rgba(255,255,255,0.25); }
+body.dark .q-input:focus { border-color: #00d4ff; box-shadow: 0 0 8px rgba(0,212,255,0.15); }
+body.dark .memo-item:hover { background: rgba(255,255,255,0.04); }
+body.dark .memo-item.completed { opacity: 0.4; }
+body.dark .m-checkbox { border: 1.5px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.03); }
+body.dark .m-checkbox:hover { border-color: rgba(0,255,136,0.4); }
+body.dark .m-text { color: rgba(255,255,255,0.85); }
+body.dark .m-tag.work { background: rgba(0,212,255,0.1); color: #00d4ff; }
+body.dark .m-tag.life { background: rgba(0,255,136,0.1); color: #00ff88; }
+body.dark .m-tag.learn { background: rgba(168,85,247,0.1); color: #a855f7; }
+body.dark .memo-list::-webkit-scrollbar-thumb { background: rgba(0,212,255,0.2); }
+body.dark .empty { color: rgba(255,255,255,0.3); }
+body.dark .footer { border-top: 1px solid rgba(255,255,255,0.05); }
+body.dark .footer-text { color: rgba(255,255,255,0.3); }
+body.dark .footer-link { color: #00d4ff; }
+body.dark .theme-btn svg { stroke: #f59e0b; }
+body.dark .theme-btn:hover svg { stroke: #fbbf24; }
+
+/* ===== 公共样式 ===== */
+.header {
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand { font-family: 'Orbitron', sans-serif; font-size: 14px; font-weight: 700; }
+.header-actions { display: flex; gap: 6px; }
+.settings-btn, .theme-btn {
+  width: 28px; height: 28px; border: none; border-radius: 6px;
+  cursor: pointer; font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.theme-btn { background: transparent; padding: 0; }
+.theme-btn svg { width: 16px; height: 16px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.2s; }
+
+.stats { display: flex; padding: 12px 16px; gap: 8px; }
+.stat-card { flex: 1; border-radius: 10px; padding: 10px; text-align: center; transition: all 0.3s; cursor: pointer; user-select: none; }
+.stat-card:hover { transform: scale(1.04); }
+
+/* stat-card 选中高亮 —— 日间 */
+body.light .stat-card.active { border-color: rgba(0,180,216,0.5); box-shadow: 0 0 0 2px rgba(0,180,216,0.15); transform: scale(1.06); }
+body.light .stat-card.active[data-cat="work"] { border-color: rgba(0,180,216,0.6); box-shadow: 0 0 0 2px rgba(0,180,216,0.2); }
+body.light .stat-card.active[data-cat="life"] { border-color: rgba(0,214,143,0.6); box-shadow: 0 0 0 2px rgba(0,214,143,0.2); }
+body.light .stat-card.active[data-cat="learn"] { border-color: rgba(168,85,247,0.6); box-shadow: 0 0 0 2px rgba(168,85,247,0.2); }
+
+/* stat-card 选中高亮 —— 夜间 */
+body.dark .stat-card.active { border-color: rgba(0,212,255,0.5); box-shadow: 0 0 0 2px rgba(0,212,255,0.15); transform: scale(1.06); }
+body.dark .stat-card.active[data-cat="work"] { border-color: rgba(0,212,255,0.7); box-shadow: 0 0 0 2px rgba(0,212,255,0.2); }
+body.dark .stat-card.active[data-cat="life"] { border-color: rgba(0,255,136,0.6); box-shadow: 0 0 0 2px rgba(0,255,136,0.2); }
+body.dark .stat-card.active[data-cat="learn"] { border-color: rgba(168,85,247,0.6); box-shadow: 0 0 0 2px rgba(168,85,247,0.2); }
+.stat-num { font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 700; }
+.stat-num.work { color: #00b4d8; }
+.stat-num.life { color: #00d68f; }
+.stat-num.learn { color: #a855f7; }
+
+.quick-input-area { padding: 0 16px 12px; display: flex; gap: 8px; }
+.q-input {
+  flex: 1; height: 36px; border-radius: 10px; padding: 0 12px;
+  font-size: 13px; font-family: inherit; outline: none; transition: all 0.3s;
+}
+.q-send { width: 36px; height: 36px; border: none; border-radius: 10px; background: linear-gradient(135deg, #00d4ff, #a855f7); color: #fff; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; transition: all 0.3s; }
+.q-send:hover { box-shadow: 0 4px 16px rgba(0,212,255,0.3); transform: scale(1.05); }
+
+.memo-list { flex: 1; overflow-y: auto; padding: 0 16px; min-height: 0; }
+.memo-list::-webkit-scrollbar { width: 3px; }
+.memo-list::-webkit-scrollbar-thumb { border-radius: 2px; }
+
+.memo-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; margin-bottom: 4px; transition: all 0.2s; cursor: grab; position: relative; }
+.memo-item.completed .m-text { text-decoration: line-through; text-decoration-color: rgba(0, 214, 143, 0.5); }
+
+/* ===== 拖拽排序样式 ===== */
+.memo-item.dragging { opacity: 0.4; }
+.memo-item.drag-over { border-top: 2px solid #00b4d8; }
+
+/* ===== 内联编辑输入框 ===== */
+body.light .m-edit-input {
+  background: #fff; border: 1.5px solid #00b4d8; border-radius: 6px;
+  padding: 3px 8px; font-size: 12px; color: #1e293b; font-family: inherit;
+  outline: none; width: 100%; box-shadow: 0 0 0 2px rgba(0,180,216,0.1);
+}
+body.dark .m-edit-input {
+  background: rgba(255,255,255,0.06); border: 1.5px solid #00d4ff; border-radius: 6px;
+  padding: 3px 8px; font-size: 12px; color: #fff; font-family: inherit;
+  outline: none; width: 100%; box-shadow: 0 0 0 2px rgba(0,212,255,0.15);
+}
+
+/* ===== 分类标签可点击 ===== */
+.m-tag { font-size: 9px; padding: 1px 6px; border-radius: 8px; flex-shrink: 0; cursor: pointer; transition: all 0.2s; }
+.m-tag:hover { transform: scale(1.1); filter: brightness(1.15); }
+
+/* ===== 分类选择器浮层 ===== */
+body.light .category-picker {
+  background: #fff; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+}
+body.dark .category-picker {
+  background: #1a1a2e; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+}
+.category-picker {
+  position: absolute; z-index: 100; border-radius: 10px; padding: 5px 0; min-width: 80px;
+  top: -4px; right: 0;
+}
+.category-picker-item {
+  display: flex; align-items: center; gap: 5px;
+  padding: 6px 12px; font-size: 11px; cursor: pointer; transition: background 0.15s;
+}
+body.light .category-picker-item { color: #334155; }
+body.light .category-picker-item:hover { background: rgba(0,180,216,0.08); }
+body.dark .category-picker-item { color: rgba(255,255,255,0.8); }
+body.dark .category-picker-item:hover { background: rgba(0,212,255,0.1); }
+.category-picker-item .cp-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.category-picker-item .cp-dot.work { background: #00b4d8; }
+.category-picker-item .cp-dot.life { background: #00d68f; }
+.category-picker-item .cp-dot.learn { background: #a855f7; }
+.m-checkbox { width: 16px; height: 16px; border-radius: 4px; cursor: pointer; flex-shrink: 0; position: relative; transition: all 0.2s; }
+.m-checkbox.checked { background: linear-gradient(135deg, #00ff88, #00d4ff); border-color: #00ff88; }
+.m-checkbox.checked::after { content: ''; position: absolute; left: 4px; top: 1px; width: 3px; height: 7px; border: solid #001410; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.m-bar { width: 3px; height: 20px; border-radius: 2px; flex-shrink: 0; }
+.m-bar.work { background: #00b4d8; }
+.m-bar.life { background: #00d68f; }
+.m-bar.learn { background: #a855f7; }
+.m-text { flex: 1; font-size: 12px; line-height: 1.4; }
+
+/* ===== 删除按钮 ===== */
+.memo-del-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: all 0.2s;
+  z-index: 10;
+}
+.memo-item:hover .memo-del-btn { opacity: 1; }
+body.light .memo-del-btn { color: rgba(0,0,0,0.15); }
+body.light .memo-del-btn:hover { background: rgba(239,68,68,0.1); color: #ef4444; }
+body.dark .memo-del-btn { color: rgba(255,255,255,0.15); }
+body.dark .memo-del-btn:hover { background: rgba(239,68,68,0.15); color: #ef4444; }
+
+.empty { text-align: center; padding: 30px 20px; font-size: 12px; }
+
+.footer { padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; }
+.footer-text { font-size: 11px; }
+.footer-links { display: flex; gap: 10px; }
+.footer-link { font-size: 11px; text-decoration: none; cursor: pointer; }
+.footer-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body class="light">
+
+<div class="header">
+  <span class="brand">FloatMemo</span>
+  <div class="header-actions">
+    <button class="theme-btn" id="btn-theme" title="切换主题">
+      <svg id="theme-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+    </button>
+    <button class="settings-btn" id="btn-settings" title="设置">&#9881;</button>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat-card" data-cat="work" data-filter="work"><div class="stat-num work" id="count-work">0</div><div class="stat-label">工作</div></div>
+  <div class="stat-card" data-cat="life" data-filter="life"><div class="stat-num life" id="count-life">0</div><div class="stat-label">生活</div></div>
+  <div class="stat-card" data-cat="learn" data-filter="learn"><div class="stat-num learn" id="count-learn">0</div><div class="stat-label">学习</div></div>
+</div>
+
+<div class="quick-input-area">
+  <input class="q-input" id="quick-input" type="text" placeholder="快速记录一条备忘..." autocomplete="off" spellcheck="false">
+  <button class="q-send" id="quick-send">&#10148;</button>
+</div>
+
+<div class="memo-list" id="memo-list"><div class="empty">加载中...</div></div>
+
+<!-- 同步状态栏 -->
+<div id="sync-status-container"></div>
+
+<div class="footer">
+  <span class="footer-text">悬浮球已启用</span>
+  <div class="footer-links">
+    <span class="footer-link" id="btn-feishu-settings">飞书同步</span>
+    <span class="footer-link" id="btn-newtab">新标签页 &rarr;</span>
+  </div>
+</div>
+
+<script src="sync-status.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
