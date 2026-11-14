@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FloatMemo - 新标签页</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  background: #f5f6fa;
+  font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #1e293b;
+  display: flex; flex-direction: column;
+  align-items: center;
+  position: relative; overflow-x: hidden;
+}
+
+.bg-texture {
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 40%, rgba(0,212,255,0.06) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 60% at 80% 60%, rgba(168,85,247,0.05) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 50% at 50% 80%, rgba(0,255,136,0.04) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.container {
+  position: relative; z-index: 10;
+  width: 100%; max-width: 1080px;
+  padding: 0 20px 40px;
+  display: flex; flex-direction: column;
+  align-items: center;
+}
+
+/* 顶部栏 */
+.top-bar {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-top: 24px;
+  padding-bottom: 16px;
+}
+
+.engine-badge {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 20px;
+  background: rgba(255,255,255,0.8); border: 1px solid rgba(0,0,0,0.06);
+  font-size: 12px; color: #64748b; box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+.engine-badge .dot { width: 6px; height: 6px; border-radius: 50%; }
+.engine-badge.bing .dot { background: #008373; }
+.engine-badge.google .dot { background: #4285f4; }
+
+/* 搜索框 */
+.search-section { width: 100%; display: flex; justify-content: center; padding-bottom: 32px; }
+.search-box { position: relative; width: 100%; max-width: 600px; }
+.search-input-wrap {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; height: 54px; background: #fff;
+  border: 1px solid rgba(0,0,0,0.08); border-radius: 16px;
+  padding: 0 18px 0 52px; transition: all 0.3s ease; position: relative;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+}
+.search-input-wrap:focus-within { border-color: rgba(0,212,255,0.5); box-shadow: 0 4px 24px rgba(0,212,255,0.1); }
+.search-icon { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; opacity: 0.4; pointer-events: none; }
+.search-icon svg { width: 100%; height: 100%; stroke: #64748b; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#search-input { flex: 1; background: transparent; border: none; outline: none; color: #1e293b; font-size: 15px; font-family: inherit; height: 100%; }
+#search-input::placeholder { color: #94a3b8; }
+.search-btn {
+  width: 36px; height: 36px; border: none; border-radius: 10px;
+  background: linear-gradient(135deg, #00d4ff, #a855f7); color: #fff; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;
+  transition: all 0.25s;
+}
+.search-btn:hover { box-shadow: 0 4px 16px rgba(0,212,255,0.3); transform: scale(1.05); }
+
+/* 时钟 */
+.clock-section { text-align: center; margin-bottom: 36px; }
+.clock { font-family: 'Orbitron', sans-serif; font-size: 72px; font-weight: 900; color: #1e293b; letter-spacing: 4px; line-height: 1.1; margin-bottom: 8px; }
+.date-text { font-size: 14px; color: #94a3b8; letter-spacing: 2px; margin-bottom: 14px; }
+.greeting { font-size: 18px; font-weight: 400; color: #475569; }
+.greeting span { color: #00b4d8; font-weight: 600; }
+
+/* 三栏 */
+.main-grid { width: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.card {
+  background: rgba(255,255,255,0.85); backdrop-filter: blur(12px);
+  border: 1px solid rgba(0,0,0,0.06); border-radius: 20px; padding: 24px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.04); transition: all 0.3s;
+}
+.card:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.08); transform: translateY(-2px); }
+.card-title {
+  font-family: 'Orbitron', sans-serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 16px; display: flex; align-items: center; gap: 6px;
+}
+.card-title::before { content: ''; width: 3px; height: 12px; border-radius: 2px; }
+/* 工作卡片 - 蓝色 */
+.work-card .card-title { color: #00b4d8; }
+.work-card .card-title::before { background: #00b4d8; }
+/* 生活卡片 - 绿色 */
+.life-card .card-title { color: #00d68f; }
+.life-card .card-title::before { background: #00d68f; }
+/* 学习卡片 - 紫色 */
+.learn-card .card-title { color: #a855f7; }
+.learn-card .card-title::before { background: #a855f7; }
+
+.focus-item {
+  background: rgba(0,0,0,0.02); border-radius: 12px; padding: 12px 14px;
+  border-left: 3px solid transparent; margin-bottom: 10px; text-align: left;
+  transition: all 0.25s; cursor: pointer;
+  display: flex; align-items: center; gap: 10px;
+  position: relative;
+}
+.focus-item:last-child { margin-bottom: 0; }
+.focus-item:hover { background: rgba(0,0,0,0.04); transform: translateX(3px); }
+.focus-item.work { border-left-color: #00b4d8; }
+.focus-item.life { border-left-color: #00d68f; }
+.focus-item.learn { border-left-color: #a855f7; }
+.focus-item.completed { opacity: 0.45; }
+.focus-item.completed .focus-item-title { text-decoration: line-through; text-decoration-color: rgba(0,214,143,0.5); }
+.focus-check {
+  width: 18px; height: 18px; border: 1.5px solid rgba(0,0,0,0.12); border-radius: 5px;
+  background: rgba(255,255,255,0.8); flex-shrink: 0; cursor: pointer; position: relative;
+  transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+}
+.focus-check:hover { border-color: rgba(0,214,143,0.5); background: rgba(0,214,143,0.06); }
+.focus-check.done { background: linear-gradient(135deg, #00d68f, #00b4d8); border-color: #00d68f; }
+.focus-check.done::after {
+  content: ''; width: 4px; height: 8px; border: solid #fff; border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg); position: absolute; top: 2px; left: 5px;
+}
+.focus-item-body { flex: 1; min-width: 0; }
+.focus-item-title { font-size: 13px; color: #1e293b; margin-bottom: 4px; line-height: 1.4; }
+/* 学习项标题可点击跳转 */
+a.learn-link { color: #a855f7; cursor: pointer; text-decoration: none; }
+a.learn-link:hover { text-decoration: underline; }
+.focus-item-tag { font-size: 10px; padding: 2px 10px; border-radius: 10px; display: inline-block; }
+.focus-item-tag.work { background: rgba(0,180,216,0.1); color: #00b4d8; }
+.focus-item-tag.life { background: rgba(0,214,143,0.1); color: #00a86b; }
+.focus-item-tag.learn { background: rgba(168,85,247,0.1); color: #a855f7; }
+
+/* ===== 删除按钮 ===== */
+.focus-del-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(0,0,0,0.15);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: all 0.2s;
+  z-index: 10;
+}
+.focus-item:hover .focus-del-btn { opacity: 1; }
+.focus-del-btn:hover { background: rgba(239,68,68,0.1); color: #ef4444; }
+
+/* ===== 分栏添加备忘按钮 ===== */
+.card-add-btn {
+  margin-left: auto;
+  width: 22px; height: 22px;
+  border: 1.5px solid rgba(0,0,0,0.08);
+  border-radius: 50%;
+  background: #fff;
+  color: #64748b;
+  font-size: 15px; line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+  font-family: inherit;
+  flex-shrink: 0;
+}
+.card-add-btn.work:hover { color: #00b4d8; border-color: #00b4d8; background: rgba(0,180,216,0.08); transform: scale(1.1); }
+.card-add-btn.life:hover { color: #00d68f; border-color: #00d68f; background: rgba(0,214,143,0.08); transform: scale(1.1); }
+.card-add-btn.learn:hover { color: #a855f7; border-color: #a855f7; background: rgba(168,85,247,0.08); transform: scale(1.1); }
+
+/* ===== 分栏内联添加输入行 ===== */
+.inline-add-row { margin-bottom: 10px; }
+.inline-add-input {
+  width: 100%; height: 34px;
+  border: 1.5px solid #00b4d8; border-radius: 8px;
+  padding: 0 10px; font-size: 13px; font-family: inherit;
+  color: #1e293b; outline: none;
+  background: rgba(0,180,216,0.03);
+  box-shadow: 0 0 0 3px rgba(0,180,216,0.10);
+}
+.inline-add-input.life { border-color: #00d68f; box-shadow: 0 0 0 3px rgba(0,214,143,0.10); background: rgba(0,214,143,0.03); }
+.inline-add-input.learn { border-color: #a855f7; box-shadow: 0 0 0 3px rgba(168,85,247,0.10); background: rgba(168,85,247,0.03); }
+
+/* 快捷记录 */
+.quick-bar {
+  width: 100%; display: flex; gap: 10px;
+  background: rgba(255,255,255,0.85); backdrop-filter: blur(12px);
+  border: 1px solid rgba(0,0,0,0.06); border-radius: 16px;
+  padding: 12px 16px; box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+}
+.quick-input { flex: 1; height: 40px; background: rgba(0,0,0,0.02); border: 1px solid rgba(0,0,0,0.06); border-radius: 10px; padding: 0 14px; color: #1e293b; font-size: 14px; font-family: inherit; outline: none; transition: all 0.3s; }
+.quick-input::placeholder { color: #94a3b8; }
+.quick-input:focus { border-color: rgba(0,212,255,0.4); background: rgba(0,212,255,0.02); }
+.quick-btn { width: 40px; height: 40px; border: none; border-radius: 10px; background: linear-gradient(135deg, #00b4d8, #a855f7); color: #fff; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all 0.3s; flex-shrink: 0; }
+.quick-btn:hover { box-shadow: 0 4px 16px rgba(0,180,216,0.3); transform: scale(1.05); }
+
+/* ===== 拖拽排序样式 ===== */
+.focus-item { cursor: grab; }
+.focus-item.dragging { opacity: 0.4; }
+.focus-item.drag-over { border-top: 2px solid #00b4d8; }
+
+/* ===== 跨栏拖拽：目标栏高亮 ===== */
+.card.drag-target { border-style: dashed; border-width: 1.5px; }
+.work-card.drag-target { border-color: #00b4d8; background: rgba(0,180,216,0.06); }
+.life-card.drag-target { border-color: #00d68f; background: rgba(0,214,143,0.06); }
+.learn-card.drag-target { border-color: #a855f7; background: rgba(168,85,247,0.06); }
+
+/* ===== 内联编辑输入框 ===== */
+.focus-edit-input {
+  background: #fff; border: 1.5px solid #00b4d8; border-radius: 6px;
+  padding: 4px 8px; font-size: 13px; color: #1e293b; font-family: inherit;
+  outline: none; width: 100%; box-shadow: 0 0 0 3px rgba(0,180,216,0.12);
+}
+
+/* ===== 分类标签可点击 ===== */
+.focus-item-tag { cursor: pointer; transition: all 0.2s; }
+.focus-item-tag:hover { transform: scale(1.08); filter: brightness(1.1); }
+
+/* ===== 分类选择器浮层 ===== */
+.category-picker {
+  position: absolute; z-index: 100;
+  background: #fff; border: 1px solid rgba(0,0,0,0.1); border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.12); padding: 6px 0;
+  min-width: 90px;
+}
+.category-picker-item {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 14px; font-size: 12px; color: #334155; cursor: pointer;
+  transition: background 0.15s;
+}
+.category-picker-item:hover { background: rgba(0,180,216,0.08); }
+.category-picker-item .cp-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.category-picker-item .cp-dot.work { background: #00b4d8; }
+.category-picker-item .cp-dot.life { background: #00d68f; }
+.category-picker-item .cp-dot.learn { background: #a855f7; }
+
+.brand-footer {
+  position: fixed; bottom: 14px;
+  font-family: 'Orbitron', sans-serif; font-size: 10px;
+  color: rgba(0,0,0,0.12); letter-spacing: 2px;
+  display: flex; align-items: center; gap: 18px;
+}
+.brand-footer .feishu-link {
+  font-size: 11px; letter-spacing: 0.5px;
+  color: rgba(0,0,0,0.3); text-decoration: none;
+  font-family: 'Noto Sans SC', sans-serif;
+  transition: all 0.2s;
+}
+.brand-footer .feishu-link:hover { color: #00b4d8; }
+
+@media (max-width: 700px) { .clock { font-size: 52px; } .main-grid { grid-template-columns: 1fr; } .top-bar { flex-direction: column; gap: 10px; } }
+</style>
+</head>
+<body>
+<div class="bg-texture"></div>
+<div class="container">
+
+  <!-- 顶部栏 -->
+  <div class="top-bar">
+    <div class="engine-badge" id="engine-badge">
+      <span class="dot"></span>
+      <span id="engine-name">搜索引擎</span>
+    </div>
+  </div>
+
+  <!-- 搜索框 -->
+  <div class="search-section">
+    <div class="search-box">
+      <div class="search-input-wrap">
+        <div class="search-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></div>
+        <input type="text" id="search-input" placeholder="搜索或输入网址..." autocomplete="on" spellcheck="false">
+        <button class="search-btn" id="search-btn">&#10148;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 时钟 -->
+  <div class="clock-section">
+    <div class="clock" id="clock">--:--</div>
+    <div class="date-text" id="date">--</div>
+    <div class="greeting" id="greeting">你好，<span>今天有什么计划？</span></div>
+  </div>
+
+  <!-- 快捷记录 -->
+  <div class="quick-bar" style="margin-bottom: 24px;">
+    <input class="quick-input" id="quick-input" type="text" placeholder="随手记录，与悬浮窗口同步...">
+    <button class="quick-btn" id="quick-btn">&#10148;</button>
+  </div>
+
+  <!-- 三栏 -->
+  <div class="main-grid">
+    <div class="card work-card">
+      <div class="card-title">工作<button class="card-add-btn work" id="work-add-btn" title="添加工作备忘">+</button></div>
+      <div id="work-items"><div style="color:#94a3b8;font-size:13px;padding:12px 0;">加载中...</div></div>
+    </div>
+    <div class="card life-card">
+      <div class="card-title">生活<button class="card-add-btn life" id="life-add-btn" title="添加生活备忘">+</button></div>
+      <div id="life-items"><div style="color:#94a3b8;font-size:13px;padding:12px 0;">加载中...</div></div>
+    </div>
+    <div class="card learn-card">
+      <div class="card-title">学习<button class="card-add-btn learn" id="learn-add-btn" title="添加学习收藏">+</button></div>
+      <div id="learn-items"><div style="color:#94a3b8;font-size:13px;padding:12px 0;">加载中...</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="brand-footer">
+  <span>FloatMemo</span>
+</div>
+
+<script src="quotes.js"></script>
+<script src="newtab.js"></script>
+</body>
+</html>
