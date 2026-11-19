@@ -1,18 +1,15 @@
 # 小程序（不参与 GitHub 分享）
-float-miniprogram/
+miniprogram/
 
 # 旧副本与打包文件（含未脱敏配置）
-_old_copies_backup/
+archive/
 *.zip
 
-# 早期 demo 与旧说明（非 v3.0 内容）
-demo-style*.html
-float-memo-widgets/
-/使用说明.txt
+# 文档中的使用说明（避免与扩展内置说明混淆）
+docs/使用说明.txt
 
 # 内部辅助目录
 .screenshots/
-.trae-html-share-packages/
 .uploads/
 
 # 系统文件

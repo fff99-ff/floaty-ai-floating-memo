@@ -17,21 +17,26 @@ FloatMemo 是一款 Chrome 浏览器扩展备忘录系统：在任意网页上�
 ## 目录结构
 
 ```
-FloatMemo-Extension-v3.0/
-├── manifest.json          # 扩展配置（Manifest V3）
-├── background.js          # Service Worker：存储、分类、提醒、飞书同步
-├── content.js             # 内容脚本：悬浮球 + 侧边面板
-├── content.css            # 注入样式
-├── popup.html / popup.js  # 工具栏弹窗
-├── newtab.html / newtab.js# 新标签页：时钟、专注、备忘三栏
-├── feishu-settings.html / feishu-settings.js  # 飞书连接配置页
-├── feishu-api.js          # 飞书 Bitable API 封装（Token、CRUD、搜索）
-├── sync-engine.js         # 同步引擎（全量拉取 + 按 memo_id 合并）
-├── quotes.js              # 每日语录
-└── 使用说明.txt           # 详细使用与配置说明
-
-floatmemo-tech-spec/
-└── floatmemo-tech-spec.html  # 技术规格文档
+float/
+├── README.md               # 项目说明
+├── docs/                   # 文档
+│   ├── 使用说明.txt        # 用户使用与配置说明
+│   └── tech-spec/          # 技术规格文档（floatmemo-tech-spec.html）
+├── extension/              # Chrome 扩展源码（Manifest V3）
+│   ├── manifest.json       # 扩展配置
+│   ├── background.js       # Service Worker：存储、分类、提醒、飞书同步
+│   ├── content.js          # 内容脚本：悬浮球 + 侧边面板
+│   ├── content.css         # 注入样式
+│   ├── popup.html / popup.js       # 工具栏弹窗
+│   ├── newtab.html / newtab.js     # 新标签页：时钟、专注、备忘三栏
+│   ├── feishu-settings.html / feishu-settings.js  # 飞书连接配置页
+│   ├── feishu-api.js       # 飞书 Bitable API 封装（Token、CRUD、搜索）
+│   ├── sync-engine.js      # 同步引擎（全量拉取 + 按 memo_id 合并）
+│   ├── quotes.js           # 每日语录
+│   └── 使用说明.txt        # 扩展内置使用说明
+├── miniprogram/            # 微信小程序源码（独立部署，不参与 GitHub 分享）
+├── releases/               # 发布包（v1.0 / v2.0 / v3.0 zip）
+└── archive/                # 历史版本、旧副本与早期 demo
 ```
 
 ## 安装
@@ -39,7 +44,7 @@ floatmemo-tech-spec/
 1. 打开 Chrome / Edge 浏览器，进入 `chrome://extensions/`（Edge 为 `edge://extensions/`）
 2. 开启右上角「开发者模式」
 3. 点击「加载已解压的扩展程序」
-4. 选择 `FloatMemo-Extension-v3.0` 文件夹
+4. 选择 `extension` 文件夹
 5. 安装成功，工具栏出现「FM」图标
 
 ## 飞书同步配置
