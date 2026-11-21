@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FloatMemo · 纸面蓝图皮肤预览</title>
+<style>
+/* ============ 设计令牌 ============ */
+:root{
+  --paper:#EFF5FD;
+  --grid-line:#DCE8F8;
+  --surface:#FFFFFF;
+  --ink:#111318;
+  --ink-2:#5B6675;
+  --ink-3:#8A94A3;
+  --blue:#3B7FE5;
+  --blue-press:#2E6FD2;
+  --blue-soft:#DCEAFF;
+  --work:#3B7FE5;
+  --life:#2E9E6B;
+  --learn:#8A5CF6;
+  --border:2px solid var(--ink);
+  --border-thin:1.5px solid var(--ink);
+  --shadow:4px 4px 0 var(--ink);
+  --shadow-sm:2px 2px 0 var(--ink);
+  --shadow-lg:6px 6px 0 var(--ink);
+  --r:8px;
+  --r-sm:6px;
+  --r-tag:4px;
+  --font:"SF Pro Display","Helvetica Neue","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --mono:"SF Mono","JetBrains Mono","Roboto Mono","Consolas",monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  font-family:var(--font);
+  color:var(--ink);
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size:40px 40px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;color:inherit;cursor:pointer;background:none;border:none;}
+button:disabled{cursor:not-allowed;}
+input,textarea{font-family:inherit;color:inherit;}
+svg{display:block;}
+.ico{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+.ico-sm{width:13px;height:13px;}
+.ico-lg{width:20px;height:20px;}
+
+.wrap{max-width:1220px;margin:0 auto;padding:44px 40px 100px;}
+
+/* ============ 页头 ============ */
+.hero{
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(360px,.75fr);
+  gap:48px;align-items:center;margin-bottom:88px;
+}
+.hero-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-bottom:16px;margin-bottom:32px;border-bottom:2px solid var(--ink);
+  font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;
+}
+.brandline{display:flex;align-items:center;gap:10px;font-weight:700;}
+.logo-square{
+  width:26px;height:26px;background:var(--blue);border:2px solid var(--ink);
+  box-shadow:2px 2px 0 var(--ink);display:grid;place-items:center;color:var(--ink);
+  border-radius:4px;
+}
+.logo-square .ico{width:14px;height:14px;stroke-width:1.6;}
+.slash{color:var(--ink-3);}
+.doc-tag{color:var(--ink-2);white-space:nowrap;}
+.hero h1{
+  font-size:clamp(40px,5.6vw,68px);line-height:1.02;letter-spacing:-.035em;
+  font-weight:800;margin-bottom:24px;
+}
+.hero h1 em{
+  font-style:normal;white-space:nowrap;
+  background-image:linear-gradient(transparent 64%,var(--blue) 64%,var(--blue) 88%,transparent 88%);
+}
+.lede{max-width:560px;font-size:15px;line-height:1.85;color:var(--ink-2);}
+.hero-meta{
+  display:flex;flex-wrap:wrap;gap:8px;margin-top:28px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--ink-2);
+}
+.hero-meta span{
+  border:1.5px solid var(--ink);background:var(--surface);border-radius:999px;
+  padding:4px 11px;
+}
+.hero-stack{position:relative;min-height:280px;}
+.mini-card{
+  background:var(--surface);border:var(--border);border-radius:var(--r);
+  box-shadow:5px 5px 0 var(--ink);padding:16px 18px;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
+  position:absolute;width:100%;
+}
+.mini-card.rot-a{top:0;transform:rotate(-1.6deg);}
+.mini-card.rot-b{top:108px;left:22px;transform:rotate(1.4deg);}
+.mini-card.rot-c{top:216px;left:-6px;transform:rotate(-.8deg);}
+.mini-row{display:flex;gap:11px;align-items:flex-start;}
+.mini-ico{
+  width:26px;height:26px;flex-shrink:0;border:1.5px solid var(--ink);border-radius:50%;
+  display:grid;place-items:center;background:var(--paper);
+}
+.mini-card b{display:block;font-size:13.5px;margin-bottom:3px;}
+.mini-sub{display:block;font-size:11.5px;color:var(--ink-2);line-height:1.5;}
+.btn-xs{height:28px;padding:0 12px;font-size:11.5px;border-radius:5px;box-shadow:2px 2px 0 var(--ink);}
+
+/* ============ 区块头 ============ */
+.section{margin-bottom:84px;scroll-margin-top:24px;}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:8px;}
+.sec-head .star-badge{
+  width:30px;height:30px;border:var(--border);border-radius:6px;background:var(--surface);
+  box-shadow:2px 2px 0 var(--ink);display:grid;place-items:center;flex-shrink:0;
+}
+.sec-head h2{font-size:23px;letter-spacing:-.02em;font-weight:800;white-space:nowrap;}
+.sec-rule{flex:1;height:1px;background:repeating-linear-gradient(90deg,#AFC6E3 0 6px,transparent 6px 12px);}
+.sec-no{font-family:var(--mono);font-size:11px;color:var(--ink-2);letter-spacing:.1em;}
+.sec-desc{font-size:13px;color:var(--ink-2);margin:10px 0 26px;max-width:760px;line-height:1.8;}
+
+/* ============ 令牌区 ============ */
+.spec-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}
+.swatch{
+  background:var(--surface);border:var(--border);border-radius:var(--r);
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.swatch-color{height:64px;border-bottom:2px solid var(--ink);}
+.swatch-meta{padding:10px 12px;}
+.swatch-name{font-size:12px;font-weight:700;}
+.swatch-hex{font-family:var(--mono);font-size:10.5px;color:var(--ink-2);margin-top:2px;letter-spacing:.03em;}
+.rule-card{
+  grid-column:span 4;background:var(--surface);border:var(--border);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:6px 0;
+}
+.rule-row{
+  display:grid;grid-template-columns:140px 1fr;gap:18px;align-items:center;
+  padding:10px 18px;font-size:12px;border-bottom:1px solid #E7EEF8;
+}
+.rule-row:last-child{border-bottom:none;}
+.rule-row dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--ink-2);text-transform:uppercase;}
+.rule-row dd{font-weight:600;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.mini-shadow-demo{display:inline-block;width:22px;height:14px;background:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);border-radius:3px;}
+.mini-line-demo{display:inline-block;width:26px;height:0;border-top:2px solid var(--ink);}
+.mini-radius-demo{display:inline-block;width:18px;height:14px;background:var(--blue-soft);border:2px solid var(--ink);border-radius:4px;}
+
+/* ============ 通用组件 ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:38px;padding:0 18px;border:var(--border);border-radius:var(--r-sm);
+  background:var(--surface);box-shadow:var(--shadow-sm);
+  font-size:13px;font-weight:700;letter-spacing:.01em;
+  transition:transform .14s ease,box-shadow .14s ease,background .14s ease;
+}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink);}
+.btn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink);}
+.btn-primary{background:var(--blue);}
+.btn-primary:hover{background:#4C8CEC;}
+.btn-primary:active{background:var(--blue-press);}
+.btn-icon{width:38px;padding:0;}
+.btn-sm{height:32px;padding:0 13px;font-size:11.5px;border-radius:5px;}
+.btn[disabled]{opacity:.45;box-shadow:none;transform:none;background:#F2F5FA;}
+.input{
+  height:38px;width:100%;background:var(--surface);border:var(--border);border-radius:var(--r-sm);
+  padding:0 12px;font-size:12.5px;outline:none;transition:border-color .15s,box-shadow .15s;
+}
+.input::placeholder{color:var(--ink-3);}
+.input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,127,229,.18);}
+.tag{
+  display:inline-flex;align-items:center;gap:5px;
+  border:var(--border-thin);border-radius:var(--r-tag);background:var(--surface);
+  padding:2px 8px;font-size:10.5px;font-weight:600;line-height:1.5;white-space:nowrap;
+}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.dot.work{background:var(--work);} .dot.life{background:var(--life);} .dot.learn{background:var(--learn);}
+.check{
+  width:17px;height:17px;border:2px solid var(--ink);border-radius:4px;background:var(--surface);
+  flex-shrink:0;display:grid;place-items:center;transition:background .12s;
+}
+.check.is-checked{background:var(--blue);}
+.check.is-checked::after{
+  content:"";width:4px;height:8px;border:solid var(--ink);border-width:0 2px 2px 0;
+  transform:rotate(45deg) translate(-1px,-1px);
+}
+.mono{font-family:var(--mono);}
+
+/* ============ 新标签页 ============ */
+.browser{
+  border:var(--border);border-radius:10px;background:var(--surface);
+  box-shadow:var(--shadow-lg);overflow:hidden;
+}
+.browser-top{
+  height:38px;display:flex;align-items:center;gap:14px;padding:0 16px;
+  background:#FBFDFF;border-bottom:2px solid var(--ink);
+}
+.traffic{display:flex;gap:6px;}
+.traffic i{width:9px;height:9px;border:1.5px solid var(--ink);border-radius:50%;background:var(--surface);}
+.traffic i:nth-child(1){background:#fff;}
+.url-pill{
+  flex:1;max-width:440px;height:22px;border:1.5px solid var(--ink);border-radius:999px;
+  background:var(--paper);display:flex;align-items:center;justify-content:center;gap:6px;
+  font-family:var(--mono);font-size:9.5px;color:var(--ink-2);letter-spacing:.04em;
+}
+.nt{
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(var(--grid-line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
+  background-size:32px 32px;
+  padding:20px 34px 30px;
+}
+.nt-top{display:flex;justify-content:flex-end;margin-bottom:10px;}
+.engine{
+  display:flex;align-items:center;gap:6px;height:28px;padding:0 11px;
+  background:var(--surface);border:1.5px solid var(--ink);border-radius:999px;
+  box-shadow:2px 2px 0 var(--ink);font-size:10.5px;font-weight:600;
+}
+.engine .dot{background:#0A9B7A;width:6px;height:6px;}
+.nt-search{max-width:560px;margin:0 auto 24px;display:flex;gap:9px;}
+.search-wrap{
+  flex:1;height:48px;background:var(--surface);border:var(--border);border-radius:var(--r);
+  box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;padding:0 14px;
+  transition:border-color .15s,box-shadow .15s;
+}
+.search-wrap:focus-within{border-color:var(--blue);box-shadow:var(--shadow),0 0 0 3px rgba(59,127,229,.16);}
+.search-wrap .ico{color:var(--ink-2);}
+.search-wrap input{flex:1;border:none;outline:none;background:transparent;font-size:13px;}
+.search-wrap input::placeholder{color:var(--ink-3);}
+.nt-send{
+  width:48px;height:48px;flex-shrink:0;border:var(--border);border-radius:var(--r);
+  background:var(--blue);box-shadow:var(--shadow);display:grid;place-items:center;
+  transition:transform .14s,box-shadow .14s,background .14s;
+}
+.nt-send:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink);background:#4C8CEC;}
+.nt-send:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink);}
+
+.nt-clock{text-align:center;margin-bottom:22px;}
+.clock-time{
+  font-size:62px;font-weight:800;line-height:1;letter-spacing:-.035em;
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum";
+}
+.clock-date{
+  margin-top:10px;font-family:var(--mono);font-size:10px;letter-spacing:.18em;
+  color:var(--ink-2);text-transform:uppercase;
+}
+.clock-greet{margin-top:8px;font-size:13px;color:var(--ink-2);}
+.clock-greet b{color:var(--ink);border-bottom:2px solid var(--blue);padding-bottom:1px;}
+
+.nt-quick{
+  display:flex;gap:9px;background:var(--surface);border:var(--border);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:9px 10px;margin-bottom:16px;
+}
+.nt-quick input{
+  flex:1;height:36px;border:1.5px solid transparent;border-radius:5px;background:#F7FAFE;
+  padding:0 12px;font-size:12.5px;outline:none;transition:all .15s;
+}
+.nt-quick input:focus{border-color:var(--blue);background:var(--surface);box-shadow:0 0 0 3px rgba(59,127,229,.14);}
+.nt-quick .btn-icon{width:36px;height:36px;box-shadow:none;border-width:1.5px;}
+.nt-quick .btn-icon:hover{box-shadow:2px 2px 0 var(--ink);}
+
+.nt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+.nt-card{
+  background:var(--surface);border:var(--border);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:14px;transition:transform .15s,box-shadow .15s;
+}
+.nt-card:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink);}
+.nt-card-head{display:flex;align-items:center;gap:7px;margin-bottom:11px;}
+.nt-title{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;}
+.nt-title .ico{width:13px;height:13px;stroke-width:1.7;}
+.nt-count{font-family:var(--mono);font-size:10px;color:var(--ink-2);}
+.add-sq{
+  margin-left:auto;width:22px;height:22px;border:1.5px solid var(--ink);border-radius:4px;
+  background:var(--surface);display:grid;place-items:center;box-shadow:2px 2px 0 var(--ink);
+  transition:all .12s;
+}
+.add-sq:hover{background:var(--blue-soft);}
+.add-sq:active{transform:translate(1px,1px);box-shadow:0 0 0 var(--ink);}
+.nt-item{
+  display:flex;align-items:center;gap:9px;background:var(--surface);
+  border:1.5px solid var(--ink);border-radius:5px;padding:8px 9px;margin-bottom:7px;
+  box-shadow:2px 2px 0 rgba(17,19,24,.9);transition:transform .12s,box-shadow .12s;
+}
+.nt-item:last-child{margin-bottom:0;}
+.nt-item:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink);}
+.nt-text{font-size:11.5px;line-height:1.45;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.nt-item.done .nt-text{text-decoration:line-through;color:var(--ink-3);}
+.nt-link{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(59,127,229,.5);}
+.nt-link:hover{border-bottom-color:var(--blue);}
+.nt-empty{
+  border:1.5px dashed #A8BEDB;border-radius:5px;padding:16px 10px;text-align:center;
+  font-size:11px;color:var(--ink-3);
+}
+
+/* ============ 扩展弹窗 ============ */
+.popup-demo{display:grid;grid-template-columns:340px minmax(0,1fr);gap:44px;align-items:start;}
+.popup{
+  width:320px;height:430px;background:var(--surface);border:var(--border);border-radius:10px;
+  box-shadow:var(--shadow-lg);display:flex;flex-direction:column;overflow:hidden;
+}
+.pp-header{
+  height:48px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;border-bottom:2px solid var(--ink);flex-shrink:0;
+}
+.pp-brand{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.01em;}
+.pp-brand .logo-square{width:24px;height:24px;box-shadow:2px 2px 0 var(--ink);}
+.pp-actions{display:flex;gap:6px;}
+.pp-actions .btn-icon{width:27px;height:27px;border-width:1.5px;box-shadow:none;border-radius:5px;}
+.pp-actions .btn-icon:hover{box-shadow:2px 2px 0 var(--ink);transform:none;}
+.pp-stats{display:flex;gap:7px;padding:10px 14px 8px;flex-shrink:0;}
+.pp-stat{
+  flex:1;border:1.5px solid var(--ink);border-radius:5px;padding:6px 4px;text-align:center;
+  background:var(--surface);box-shadow:2px 2px 0 var(--ink);transition:transform .12s;
+}
+.pp-stat.active{background:var(--blue);}
+.pp-stat:hover{transform:translateY(-1px);}
+.pp-num{font-size:17px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;}
+.pp-label{font-size:9.5px;color:var(--ink-2);margin-top:1px;}
+.pp-stat.active .pp-label{color:rgba(17,19,24,.7);}
+.pp-inputrow{display:flex;gap:7px;padding:2px 14px 9px;flex-shrink:0;}
+.pp-inputrow .input{height:34px;font-size:12px;}
+.pp-inputrow .btn-icon{width:34px;height:34px;box-shadow:2px 2px 0 var(--ink);}
+.pp-list{flex:1;overflow:hidden;padding:0 14px;}
+.pp-item{
+  display:flex;align-items:center;gap:7px;border:1.5px solid var(--ink);border-radius:5px;
+  padding:6px 8px;margin-bottom:6px;background:var(--surface);box-shadow:2px 2px 0 rgba(17,19,24,.85);
+}
+.pp-check{width:14px;height:14px;border-width:1.5px;border-radius:3px;}
+.pp-check.is-checked::after{width:3px;height:6px;border-width:0 1.5px 1.5px 0;}
+.pp-text{flex:1;font-size:11px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pp-item.done .pp-text{text-decoration:line-through;color:var(--ink-3);}
+.pp-tag{border:1px solid var(--ink);border-radius:3px;font-size:8.5px;padding:0 4px;line-height:14px;display:flex;align-items:center;gap:3px;font-weight:600;}
+.pp-tag .dot{width:4px;height:4px;}
+.pp-footer{
+  height:36px;border-top:2px solid var(--ink);display:flex;align-items:center;
+  justify-content:space-between;padding:0 14px;font-size:9.5px;color:var(--ink-2);flex-shrink:0;
+}
+.pp-footer b{color:var(--blue);font-weight:700;}
+.note-card{
+  background:var(--surface);border:var(--border);border-radius:var(--r);box-shadow:var(--shadow);
+  padding:22px 24px;
+}
+.note-card h3{font-size:14px;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.note-list{display:grid;gap:12px;}
+.note-list li{display:grid;grid-template-columns:24px 1fr;gap:10px;font-size:12px;line-height:1.7;color:var(--ink-2);list-style:none;}
+.note-list li b{color:var(--ink);font-weight:700;}
+.note-index{font-family:var(--mono);font-size:10px;color:var(--blue);padding-top:3px;}
+
+/* ============ 网页浮窗 ============ */
+.float-grid{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:26px;align-items:start;}
+.stage{
+  position:relative;height:640px;background:#FAFCFF;border:var(--border);border-radius:10px;
+  box-shadow:var(--shadow-lg);overflow:hidden;
+}
+.site-nav{
+  height:52px;display:flex;align-items:center;gap:16px;padding:0 22px;
+  border-bottom:1px solid #E1EAF6;background:rgba(255,255,255,.7);
+}
+.site-logo{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.1em;}
+.site-logo i{width:16px;height:16px;border:2px solid var(--ink);background:var(--blue);border-radius:3px;}
+.site-menu{display:flex;gap:16px;margin-left:auto;font-size:10px;color:var(--ink-2);font-family:var(--mono);letter-spacing:.06em;}
+.site-hero{padding:44px 40px 30px;max-width:470px;}
+.site-kicker{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--blue);margin-bottom:12px;}
+.site-hero h3{font-size:31px;line-height:1.15;letter-spacing:-.03em;margin-bottom:14px;}
+.site-line{height:7px;background:#E3EBF6;border-radius:3px;margin-bottom:9px;}
+.site-line.w80{width:80%;} .site-line.w62{width:62%;} .site-line.w45{width:45%;}
+.site-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px 40px 0;max-width:560px;}
+.site-block{height:92px;border:1px solid #D9E5F4;border-radius:6px;background:linear-gradient(135deg,#F4F8FE,#EDF3FC);}
+.site-block.tall{height:130px;}
+.stage-note{
+  position:absolute;left:26px;bottom:22px;font-family:var(--mono);font-size:9px;
+  letter-spacing:.12em;color:#A3B4CB;
+}
+.fm-ball{
+  position:absolute;right:398px;bottom:34px;width:58px;height:58px;border-radius:50%;
+  background:var(--surface);border:var(--border);box-shadow:var(--shadow);
+  display:grid;place-items:center;color:var(--ink);z-index:4;
+  transition:transform .16s,box-shadow .16s;
+}
+.fm-ball:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink);}
+.fm-ball .ico{width:23px;height:23px;stroke-width:1.7;}
+.fm-badge{
+  position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 5px;
+  background:var(--blue);border:2px solid var(--ink);border-radius:6px;
+  display:grid;place-items:center;font-family:var(--mono);font-size:9.5px;font-weight:700;
+  box-shadow:2px 2px 0 var(--ink);
+}
+.panel{
+  position:absolute;top:16px;right:16px;width:352px;height:608px;
+  background-color:#F8FBFF;
+  background-image:
+    linear-gradient(#E9F1FB 1px,transparent 1px),
+    linear-gradient(90deg,#E9F1FB 1px,transparent 1px);
+  background-size:24px 24px;
+  border:var(--border);border-radius:8px;box-shadow:6px 6px 0 var(--ink);
+  display:flex;flex-direction:column;overflow:hidden;z-index:3;
+}
+.panel-head{
+  height:52px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 13px;background:var(--surface);border-bottom:2px solid var(--ink);flex-shrink:0;
+}
+.panel-brand{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;letter-spacing:.02em;}
+.panel-brand .logo-square{width:23px;height:23px;box-shadow:2px 2px 0 var(--ink);}
+.panel-brand .logo-square .ico{width:12px;height:12px;}
+.panel-actions{display:flex;gap:5px;}
+.icon-btn{
+  width:26px;height:26px;border:1.5px solid var(--ink);border-radius:5px;background:var(--surface);
+  display:grid;place-items:center;transition:all .12s;
+}
+.icon-btn:hover{background:var(--blue-soft);transform:translate(-1px,-1px);box-shadow:2px 2px 0 var(--ink);}
+.icon-btn:active{transform:translate(1px,1px);box-shadow:none;}
+.panel-tabs{display:flex;gap:5px;padding:9px 12px 4px;flex-shrink:0;}
+.p-tab{
+  height:25px;padding:0 10px;border:1.5px solid var(--ink);border-radius:4px;background:var(--surface);
+  font-size:10px;font-weight:600;display:flex;align-items:center;gap:4px;
+  transition:all .12s;
+}
+.p-tab:hover{background:var(--blue-soft);}
+.p-tab.active{background:var(--blue);box-shadow:2px 2px 0 var(--ink);}
+.p-tab .dot{width:5px;height:5px;}
+.panel-list{flex:1;overflow:hidden;padding:8px 12px;}
+.p-item{
+  display:flex;gap:8px;background:var(--surface);border:1.5px solid var(--ink);border-radius:5px;
+  padding:9px 9px;margin-bottom:7px;box-shadow:2px 2px 0 rgba(17,19,24,.85);
+  transition:transform .12s,box-shadow .12s;
+}
+.p-item:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink);}
+.p-bar{width:3px;border-radius:2px;flex-shrink:0;}
+.p-bar.work{background:var(--work);} .p-bar.life{background:var(--life);} .p-bar.learn{background:var(--learn);}
+.p-body{min-width:0;flex:1;}
+.p-text{font-size:11.5px;line-height:1.45;margin-bottom:5px;}
+.p-meta{display:flex;align-items:center;gap:6px;justify-content:space-between;}
+.p-time{font-family:var(--mono);font-size:8.5px;color:var(--ink-3);}
+.p-tag{border:1px solid var(--ink);border-radius:3px;padding:0 5px;font-size:8.5px;font-weight:600;display:flex;align-items:center;gap:3px;line-height:15px;}
+.p-tag .dot{width:4px;height:4px;}
+.panel-inputrow{
+  display:flex;gap:6px;padding:9px 12px;background:var(--surface);border-top:2px solid var(--ink);
+  flex-shrink:0;
+}
+.panel-inputrow .input{height:34px;font-size:11.5px;}
+.panel-inputrow .btn-icon{width:34px;height:34px;flex-shrink:0;box-shadow:2px 2px 0 var(--ink);}
+.ghost-sq{
+  width:34px;height:34px;border:1.5px solid var(--ink);border-radius:5px;background:var(--surface);
+  display:grid;place-items:center;flex-shrink:0;
+}
+
+/* 设置态面板 */
+.side-col{display:flex;flex-direction:column;gap:12px;}
+.side-cap{
+  display:flex;align-items:center;justify-content:space-between;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--ink-2);
+  text-transform:uppercase;
+}
+.panel.settings{
+  position:static;width:100%;height:608px;box-shadow:var(--shadow-lg);
+  background-color:#F8FBFF;
+}
+.set-content{padding:14px;overflow:hidden;flex:1;}
+.set-title{font-size:14px;font-weight:800;margin-bottom:5px;}
+.set-desc{font-size:10.5px;line-height:1.65;color:var(--ink-2);margin-bottom:14px;}
+.set-card{
+  background:var(--surface);border:1.5px solid var(--ink);border-radius:6px;
+  box-shadow:2px 2px 0 var(--ink);padding:12px;margin-bottom:12px;
+}
+.slider{position:relative;height:12px;margin:16px 4px 9px;}
+.slider-track{
+  height:10px;background:var(--surface);border:2px solid var(--ink);border-radius:999px;overflow:hidden;
+}
+.slider-fill{width:40%;height:100%;background:var(--blue);border-right:2px solid var(--ink);}
+.slider-thumb{
+  position:absolute;top:50%;left:40%;transform:translate(-50%,-50%);
+  width:22px;height:22px;border-radius:50%;background:var(--surface);border:2px solid var(--ink);
+  box-shadow:2px 2px 0 rgba(17,19,24,.35);
+}
+.slider-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--ink-2);padding:0 2px;}
+.slider-labels b{color:var(--ink);}
+.set-section-title{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--ink-2);text-transform:uppercase;margin-bottom:8px;}
+.sync-row{display:flex;gap:6px;margin-bottom:6px;}
+.sync-row .btn{flex:1;height:30px;font-size:10.5px;box-shadow:2px 2px 0 var(--ink);}
+.set-hint{font-size:9px;color:var(--ink-3);line-height:1.6;}
+.dnd-row{display:flex;align-items:center;justify-content:space-between;}
+.dnd-row span{font-size:11px;font-weight:600;}
+.switch{
+  width:40px;height:22px;border:2px solid var(--ink);border-radius:999px;background:var(--surface);
+  position:relative;transition:background .15s;flex-shrink:0;
+}
+.switch::after{
+  content:"";position:absolute;top:1px;left:1px;width:16px;height:16px;border-radius:50%;
+  background:var(--surface);border:2px solid var(--ink);transition:left .15s;
+}
+.switch.on{background:var(--blue);}
+.switch.on::after{left:19px;}
+.time-row{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:9.5px;color:var(--ink-2);}
+.time-pill{
+  border:1.5px solid var(--ink);border-radius:4px;background:var(--surface);
+  padding:3px 7px;font-family:var(--mono);font-size:9.5px;
+}
+
+/* ============ 小程序 ============ */
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;justify-items:center;}
+.phone-col{width:100%;max-width:340px;}
+.phone-cap{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.11em;color:var(--ink-2);text-transform:uppercase;
+}
+.phone{
+  width:100%;height:700px;background:var(--surface);border:var(--border);border-radius:22px;
+  box-shadow:var(--shadow-lg);overflow:hidden;display:flex;flex-direction:column;position:relative;
+}
+.phone-status{
+  height:28px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;font-family:var(--mono);font-size:9px;color:var(--ink-2);flex-shrink:0;
+  background:var(--paper);
+}
+.phone-nav{
+  height:42px;display:flex;align-items:center;justify-content:center;position:relative;
+  background:var(--paper);border-bottom:2px solid var(--ink);flex-shrink:0;
+  font-size:12.5px;font-weight:800;
+}
+.phone-nav .ico{position:absolute;right:14px;width:15px;height:15px;color:var(--ink);}
+.phone-body{
+  flex:1;overflow:hidden;padding:11px;
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(var(--grid-line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
+  background-size:24px 24px;
+}
+.phone-tabbar{
+  height:52px;border-top:2px solid var(--ink);background:var(--surface);
+  display:flex;align-items:center;flex-shrink:0;
+}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8.5px;color:var(--ink-2);}
+.tab-item .tab-emoji{font-size:14px;line-height:1;filter:grayscale(1);opacity:.55;}
+.tab-item.active{color:var(--ink);font-weight:700;}
+.tab-item.active .tab-emoji{filter:none;opacity:1;}
+.mp-card{
+  background:var(--surface);border:1.5px solid var(--ink);border-radius:6px;
+  box-shadow:2px 2px 0 var(--ink);padding:10px;margin-bottom:9px;
+}
+.mp-tabs{display:flex;gap:5px;margin-bottom:9px;align-items:center;}
+.mp-tab{
+  flex:1;height:28px;border:1.5px solid var(--ink);border-radius:4px;background:var(--surface);
+  display:flex;align-items:center;justify-content:center;gap:2px;font-size:9px;font-weight:600;
+  white-space:nowrap;
+}
+.mp-tab.active{background:var(--blue);box-shadow:2px 2px 0 var(--ink);}
+.mp-refresh{
+  width:28px;height:28px;border:1.5px solid var(--ink);border-radius:4px;background:var(--surface);
+  display:grid;place-items:center;flex-shrink:0;box-shadow:2px 2px 0 var(--ink);
+}
+.mp-refresh .ico{width:12px;height:12px;}
+.mp-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.mp-tag{
+  display:inline-flex;align-items:center;gap:3px;border:1.5px solid var(--ink);border-radius:4px;
+  background:var(--surface);padding:0 5px;font-size:8.5px;font-weight:700;line-height:16px;
+}
+.mp-time{font-family:var(--mono);font-size:8px;color:var(--ink-3);}
+.mp-text{font-size:10.5px;line-height:1.55;margin-bottom:8px;word-break:break-all;}
+.mp-text.done{text-decoration:line-through;color:var(--ink-3);}
+.mp-actions{display:flex;gap:5px;justify-content:flex-end;border-top:1px solid #E7EEF8;padding-top:7px;}
+.mp-act{
+  height:24px;padding:0 8px;border:1.5px solid var(--ink);border-radius:4px;background:var(--surface);
+  font-size:8.5px;font-weight:700;display:flex;align-items:center;gap:2px;
+}
+.mp-act.primary{background:var(--blue);}
+.mp-act.danger{color:#B3261E;}
+.mp-save{
+  width:100%;height:38px;border:var(--border);border-radius:6px;background:var(--blue);
+  box-shadow:var(--shadow-sm);font-size:11.5px;font-weight:800;margin-top:2px;
+}
+.mp-input-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.mp-input-title{font-size:11px;font-weight:800;}
+.mp-count{font-family:var(--mono);font-size:8.5px;color:var(--ink-3);}
+.mp-textarea{
+  font-size:11px;line-height:1.65;color:var(--ink);min-height:70px;
+}
+.mp-voice{
+  display:flex;align-items:center;gap:6px;border-top:1px solid #E7EEF8;margin-top:8px;padding-top:8px;
+}
+.mp-voice-btn{
+  display:flex;align-items:center;gap:4px;height:26px;padding:0 9px;border:1.5px solid var(--ink);
+  border-radius:999px;background:var(--surface);font-size:8.5px;font-weight:700;
+}
+.mp-hint{font-size:8px;color:var(--ink-3);}
+.mp-field{margin-bottom:8px;}
+.mp-label{display:flex;align-items:center;gap:3px;font-size:8.5px;font-weight:700;margin-bottom:4px;}
+.mp-input{
+  height:30px;background:var(--surface);border:1.5px solid var(--ink);border-radius:4px;
+  padding:0 8px;font-size:9.5px;display:flex;align-items:center;color:var(--ink);
+}
+.mp-input.muted{color:var(--ink-2);font-family:var(--mono);font-size:8.5px;}
+.mp-btn-row{display:flex;gap:6px;margin-top:2px;}
+.mp-btn-row .mp-save{height:32px;margin-top:0;font-size:10px;}
+.mp-btn-outline{
+  flex:1;height:32px;border:1.5px solid var(--ink);border-radius:5px;background:var(--surface);
+  font-size:10px;font-weight:800;box-shadow:2px 2px 0 var(--ink);
+}
+.mp-guide-step{display:flex;gap:6px;margin-bottom:7px;font-size:8.5px;color:var(--ink-2);line-height:1.55;}
+.mp-step-num{
+  width:15px;height:15px;flex-shrink:0;border:1.5px solid var(--ink);border-radius:4px;
+  background:var(--blue);display:grid;place-items:center;font-family:var(--mono);font-size:7.5px;font-weight:700;
+  color:var(--ink);
+}
+.mp-section-title{font-size:10px;font-weight:800;margin-bottom:8px;}
+
+/* ============ 组件规范 ============ */
+.demo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+.demo-card{
+  background:var(--surface);border:var(--border);border-radius:var(--r);box-shadow:var(--shadow);
+  padding:18px;
+}
+.demo-label{
+  font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--ink-2);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #E7EEF8;
+}
+.demo-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;}
+.demo-row:last-child{margin-bottom:0;}
+.demo-note{font-size:10.5px;color:var(--ink-3);line-height:1.6;margin-top:10px;}
+.icon-item{display:flex;flex-direction:column;align-items:center;gap:5px;width:52px;}
+.icon-item span{font-family:var(--mono);font-size:8px;color:var(--ink-2);}
+
+/* ============ 页脚 ============ */
+.footer{
+  margin-top:20px;border-top:2px solid var(--ink);padding-top:24px;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:30px;flex-wrap:wrap;
+}
+.footer-brand{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;font-weight:700;}
+.footer-note{font-size:11px;color:var(--ink-2);line-height:1.8;max-width:600px;}
+.footer-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+.footer-chips span{
+  border:1.5px solid var(--ink);border-radius:999px;background:var(--surface);
+  padding:3px 10px;font-size:9.5px;font-family:var(--mono);color:var(--ink-2);
+}
+
+/* ============ 响应式 ============ */
+@media (max-width:1080px){
+  .hero{grid-template-columns:1fr;gap:34px;}
+  .hero-stack{min-height:250px;max-width:520px;}
+  .spec-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .rule-card{grid-column:span 2;}
+  .popup-demo{grid-template-columns:1fr;justify-items:start;gap:26px;}
+  .float-grid{grid-template-columns:1fr;}
+  .side-col{max-width:372px;}
+  .phones{grid-template-columns:1fr;justify-items:center;}
+  .demo-grid{grid-template-columns:1fr;}
+}
+@media (max-width:720px){
+  .wrap{padding:28px 18px 70px;}
+  .hero h1{font-size:40px;}
+  .browser-top{display:none;}
+  .nt{padding:16px 14px 22px;}
+  .nt-grid{grid-template-columns:1fr;}
+  .spec-grid{grid-template-columns:1fr;}
+  .rule-card{grid-column:span 1;}
+  .stage{height:auto;min-height:640px;}
+  .panel{position:relative;top:auto;right:auto;width:100%;margin:0;border-radius:0;border-left:none;border-right:none;box-shadow:none;}
+  .fm-ball{right:22px;bottom:22px;}
+  .footer{flex-direction:column;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;}
+}
+</style>
+</head>
+<body>
+
+<!-- 图标库 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M6 18L18 6M9 6h9v9"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.4 21a2 2 0 003.2 0"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-2.9 1.2V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-2.9-1.2l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.7 1.7 0 003 15.4H3a2 2 0 110-4h.1a1.7 1.7 0 001.2-2.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 002.9-1.2V4a2 2 0 114 0v.1a1.7 1.7 0 002.9 1.2l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 001.2 2.9H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.6 2.6L16 9.6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 6.7"/><path d="M20 5v6h-6"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007 0l2-2a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-2 2a5 5 0 007 7l1-1"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6H3v-6z"/></symbol>
+</svg>
+
+<div class="wrap">
+
+  <!-- ============ HERO ============ -->
+  <header class="hero">
+    <div>
+      <div class="hero-bar">
+        <div class="brandline">
+          <span class="logo-square"><svg class="ico"><use href="#i-star"/></svg></span>
+          FloatMemo <span class="slash">/</span> UI Refresh
+        </div>
+        <span class="doc-tag">预览稿 · 不含业务逻辑</span>
+      </div>
+      <h1>把备忘<br>画在<em>蓝格纸</em>上。</h1>
+      <p class="lede">
+        以参考图为基准统一四端：浅蓝网格纸、2px 墨线方框、4px 无模糊硬阴影、单一主蓝。
+        去掉渐变、毛玻璃与发光，只保留方框、星标和纸张的秩序感。
+      </p>
+      <div class="hero-meta">
+        <span>2026.11</span>
+        <span>Chrome 扩展 + 微信小程序</span>
+        <span>浅色单主题</span>
+        <span>三色仅作点缀</span>
+      </div>
+    </div>
+    <div class="hero-stack" aria-hidden="true">
+      <div class="mini-card rot-a">
+        <div class="mini-row">
+          <span class="mini-ico"><svg class="ico ico-sm"><use href="#i-check"/></svg></span>
+          <div><b>成功！您的更改已保存。</b><span class="mini-sub">这是一个带有图标、标题和描述的提示信息。</span></div>
+        </div>
+      </div>
+      <div class="mini-card rot-b">
+        <div class="mini-row">
+          <span class="mini-ico"><svg class="ico ico-sm"><use href="#i-star"/></svg></span>
+          <div><b>新星</b><span class="mini-sub">您的代码库已获得 1,000 个星标</span></div>
+        </div>
+        <button class="btn btn-primary btn-xs">查看</button>
+      </div>
+      <div class="mini-card rot-c">
+        <div class="mini-row">
+          <span class="mini-ico"><svg class="ico ico-sm"><use href="#i-bell"/></svg></span>
+          <div><b>提醒</b><span class="mini-sub">发布说明将于明日发布。</span></div>
+        </div>
+        <button class="btn btn-primary btn-xs">查看</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ 01 设计令牌 ============ -->
+  <section class="section" id="tokens">
+    <div class="sec-head">
+      <span class="star-badge"><svg class="ico ico-sm"><use href="#i-star"/></svg></span>
+      <h2>设计令牌</h2>
+      <span class="sec-rule"></span>
+      <span class="sec-no">01</span>
+    </div>
+    <p class="sec-desc">四端各自是独立样式（内联 CSS / content.css / WXSS），令牌需要按同一份数值落地，不能出现第二套色值。</p>
+
+    <div class="spec-grid">
+      <div class="swatch"><div class="swatch-color" style="background:#EFF5FD"></div><div class="swatch-meta"><div class="swatch-name">纸面</div><div class="swatch-hex">#EFF5FD</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#DCE8F8"></div><div class="swatch-meta"><div class="swatch-name">网格线</div><div class="swatch-hex">#DCE8F8</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#FFFFFF"></div><div class="swatch-meta"><div class="swatch-name">卡片</div><div class="swatch-hex">#FFFFFF</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#111318"></div><div class="swatch-meta"><div class="swatch-name">墨线</div><div class="swatch-hex">#111318</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#3B7FE5"></div><div class="swatch-meta"><div class="swatch-name">主蓝</div><div class="swatch-hex">#3B7FE5</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#DCEAFF"></div><div class="swatch-meta"><div class="swatch-name">浅蓝</div><div class="swatch-hex">#DCEAFF</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#2E9E6B"></div><div class="swatch-meta"><div class="swatch-name">生活绿</div><div class="swatch-hex">#2E9E6B</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#8A5CF6"></div><div class="swatch-meta"><div class="swatch-name">学习紫</div><div class="swatch-hex">#8A5CF6</div></div></div>
+
+      <div class="rule-card">
+        <dl>
+          <div class="rule-row"><dt>边框 Border</dt><dd><span class="mini-line-demo"></span>2px solid #111318（小控件 1.5px）</dd></div>
+          <div class="rule-row"><dt>硬阴影 Shadow</dt><dd><span class="mini-shadow-demo"></span>4px 4px 0 #111318，禁止模糊</dd></div>
+          <div class="rule-row"><dt>圆角 Radius</dt><dd><span class="mini-radius-demo"></span>卡片 8px · 控件 6px · 标签 4px</dd></div>
+          <div class="rule-row"><dt>网格 Grid</dt><dd>40px（页面）/ 32px（新标签页）/ 24px（浮窗、小程序）</dd></div>
+          <div class="rule-row"><dt>字体 Type</dt><dd>PingFang SC / Noto Sans SC · 400 / 600 / 800 · 时钟 tabular-nums</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 新标签页 ============ -->
+  <section class="section" id="newtab">
+    <div class="sec-head">
+      <span class="star-badge"><svg class="ico ico-sm"><use href="#i-star"/></svg></span>
+      <h2>新标签页</h2>
+      <span class="sec-rule"></span>
+      <span class="sec-no">02</span>
+    </div>
+    <p class="sec-desc">结构保持「搜索 — 时钟 — 快捷记录 — 三栏备忘」。所有容器改为白底黑边，分类只用小圆点和标签颜色区分。</p>
+
+    <div class="browser">
+      <div class="browser-top">
+        <div class="traffic"><i></i><i></i><i></i></div>
+        <div class="url-pill">floatmemo://newtab</div>
+      </div>
+      <div class="nt">
+        <div class="nt-top">
+          <div class="engine"><span class="dot"></span>Bing 搜索</div>
+        </div>
+
+        <div class="nt-search">
+          <div class="search-wrap">
+            <svg class="ico"><use href="#i-search"/></svg>
+            <input type="text" placeholder="搜索或输入网址..." aria-label="搜索">
+          </div>
+          <button class="nt-send" aria-label="搜索"><svg class="ico ico-lg"><use href="#i-arrow"/></svg></button>
+        </div>
+
+        <div class="nt-clock">
+          <div class="clock-time">09:41</div>
+          <div class="clock-date">2026 年 11 月 21 日 · 星期五</div>
+          <div class="clock-greet">下午好，今天也要<b>记满三格</b>。</div>
+        </div>
+
+        <div class="nt-quick">
+          <input type="text" placeholder="随手记录，与浮窗同步...">
+          <button class="btn btn-primary btn-icon" aria-label="记录"><svg class="ico"><use href="#i-arrow"/></svg></button>
+        </div>
+
+        <div class="nt-grid">
+          <div class="nt-card">
+            <div class="nt-card-head">
+              <span class="nt-title"><svg class="ico" style="color:var(--blue)"><use href="#i-star"/></svg>工作</span>
+              <span class="nt-count">3</span>
+              <button class="add-sq" aria-label="添加工作备忘"><svg class="ico ico-sm"><use href="#i-plus"/></svg></button>
+            </div>
+            <div class="nt-item">
+              <button class="check" aria-label="完成"></button>
+              <span class="nt-text">整理周会纪要并同步飞书</span>
+            </div>
+            <div class="nt-item">
+              <button class="check" aria-label="完成"></button>
+              <span class="nt-text">把同步引擎的冲突日志补完</span>
+            </div>
+            <div class="nt-item done">
+              <button class="check is-checked" aria-label="完成"></button>
+              <span class="nt-text">确认 v3 发布包体积</span>
+            </div>
+          </div>
+
+          <div class="nt-card">
+            <div class="nt-card-head">
+              <span class="nt-title"><svg class="ico" style="color:var(--life)"><use href="#i-star"/></svg>生活</span>
+              <span class="nt-count">2</span>
+              <button class="add-sq" aria-label="添加生活备忘"><svg class="ico ico-sm"><use href="#i-plus"/></svg></button>
+            </div>
+            <div class="nt-item">
+              <button class="check" aria-label="完成"></button>
+              <span class="nt-text">买牛奶和咖啡豆</span>
+            </div>
+            <div class="nt-item">
+              <button class="check" aria-label="完成"></button>
+              <span class="nt-text">预约周六上午理发</span>
+            </div>
+            <div class="nt-empty">点击 + 添加一条生活备忘</div>
+          </div>
+
+          <div class="nt-card">
+            <div class="nt-card-head">
+              <span class="nt-title"><svg class="ico" style="color:var(--learn)"><use href="#i-star"/></svg>学习</span>
+              <span class="nt-count">2</span>
+              <button class="add-sq" aria-label="添加学习收藏"><svg class="ico ico-sm"><use href="#i-plus"/></svg></button>
+            </div>
+            <div class="nt-item">
+              <button class="check" aria-label="完成"></button>
+              <span class="nt-text"><a href="#" class="nt-link" onclick="return false">读《设计中的设计》第三章</a></span>
+            </div>
+            <div class="nt-item">
+              <button class="check" aria-label="完成"></button>
+              <span class="nt-text">完成 CSS Grid 练习</span>
+            </div>
+            <div class="nt-empty">从网页右键收藏会落在这里</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 扩展弹窗 ============ -->
+  <section class="section" id="popup">
+    <div class="sec-head">
+      <span class="star-badge"><svg class="ico ico-sm"><use href="#i-star"/></svg></span>
+      <h2>扩展弹窗</h2>
+      <span class="sec-rule"></span>
+      <span class="sec-no">03</span>
+    </div>
+    <p class="sec-desc">320×430 尺寸不变。统计卡选中态从「发光」改为整块蓝底黑边；列表项变成可点的小方卡。</p>
+
+    <div class="popup-demo">
+      <div class="popup">
+        <div class="pp-header">
+          <div class="pp-brand">
+            <span class="logo-square"><svg class="ico"><use href="#i-star"/></svg></span>
+            FloatMemo
+          </div>
+          <div class="pp-actions">
+            <button class="btn btn-icon" aria-label="设置"><svg class="ico ico-sm"><use href="#i-gear"/></svg></button>
+            <button class="btn btn-icon" aria-label="打开新标签页"><svg class="ico ico-sm"><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+
+        <div class="pp-stats">
+          <div class="pp-stat active"><div class="pp-num">5</div><div class="pp-label">工作</div></div>
+          <div class="pp-stat"><div class="pp-num">3</div><div class="pp-label">生活</div></div>
+          <div class="pp-stat"><div class="pp-num">2</div><div class="pp-label">学习</div></div>
+        </div>
+
+        <div class="pp-inputrow">
+          <input class="input" type="text" placeholder="快速记录一条备忘...">
+          <button class="btn btn-primary btn-icon" aria-label="发送"><svg class="ico"><use href="#i-arrow"/></svg></button>
+        </div>
+
+        <div class="pp-list">
+          <div class="pp-item">
+            <button class="check pp-check" aria-label="完成"></button>
+            <span class="pp-text">整理周会纪要并同步飞书</span>
+            <span class="pp-tag"><span class="dot work"></span>工作</span>
+          </div>
+          <div class="pp-item">
+            <button class="check pp-check" aria-label="完成"></button>
+            <span class="pp-text">把同步引擎的冲突日志补完</span>
+            <span class="pp-tag"><span class="dot work"></span>工作</span>
+          </div>
+          <div class="pp-item">
+            <button class="check pp-check" aria-label="完成"></button>
+            <span class="pp-text">买牛奶和咖啡豆</span>
+            <span class="pp-tag"><span class="dot life"></span>生活</span>
+          </div>
+          <div class="pp-item done">
+            <button class="check pp-check is-checked" aria-label="完成"></button>
+            <span class="pp-text">确认 v3 发布包体积</span>
+            <span class="pp-tag"><span class="dot work"></span>工作</span>
+          </div>
+          <div class="pp-item">
+            <button class="check pp-check" aria-label="完成"></button>
+            <span class="pp-text">完成 CSS Grid 练习</span>
+            <span class="pp-tag"><span class="dot learn"></span>学习</span>
+          </div>
+        </div>
+
+        <div class="pp-footer">
+          <span>悬浮球已启用</span>
+          <span><b>飞书同步</b> · 新标签页 →</span>
+        </div>
+      </div>
+
+      <div class="note-card">
+        <h3><svg class="ico"><use href="#i-star"/></svg>这一端的改动</h3>
+        <ul class="note-list">
+          <li><span class="note-index">01</span><span><b>移除主题切换：</b>只保留浅色，删除 <code class="mono">body.dark</code> 整段与月亮按钮，样式量直接减半。</span></li>
+          <li><span class="note-index">02</span><span><b>统计卡：</b>白卡 1.5px 黑边 + 2px 硬阴影，选中项整块变蓝，不再用外发光。</span></li>
+          <li><span class="note-index">03</span><span><b>备忘项：</b>从透明行改为独立小方卡，分类色只出现在 6px 圆点和标签里。</span></li>
+          <li><span class="note-index">04</span><span><b>输入区：</b>输入框黑边，聚焦时描边转蓝并加 3px 浅蓝光圈；发送键为蓝色方块。</span></li>
+          <li><span class="note-index">05</span><span><b>字体：</b>移除 Orbitron 与 Google Fonts，改用系统中文字体栈，离线可用。</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 网页浮窗 ============ -->
+  <section class="section" id="float">
+    <div class="sec-head">
+      <span class="star-badge"><svg class="ico ico-sm"><use href="#i-star"/></svg></span>
+      <h2>网页浮窗</h2>
+      <span class="sec-rule"></span>
+      <span class="sec-no">04</span>
+    </div>
+    <p class="sec-desc">悬浮球从玻璃双层圈改为白底黑边圆钮 + 星形图标；侧边面板保持 352px，内部用 24px 细网格纸。右侧是设置态，「性格引擎」滑块按参考图复刻。</p>
+
+    <div class="float-grid">
+      <div class="stage">
+        <div class="site-nav">
+          <div class="site-logo"><i></i>FIELD NOTES</div>
+          <div class="site-menu"><span>INDEX</span><span>ARCHIVE</span><span>ABOUT</span></div>
+        </div>
+        <div class="site-hero">
+          <div class="site-kicker">ISSUE 24 / GRID &amp; MEMORY</div>
+          <h3>The Quiet<br>Grid.</h3>
+          <div class="site-line w80"></div>
+          <div class="site-line w62"></div>
+          <div class="site-line w45"></div>
+        </div>
+        <div class="site-cards">
+          <div class="site-block tall"></div>
+          <div class="site-block"></div>
+          <div class="site-block"></div>
+          <div class="site-block tall"></div>
+        </div>
+        <div class="stage-note">任意网页 · content script 注入</div>
+
+        <button class="fm-ball" aria-label="打开 FloatMemo">
+          <svg class="ico"><use href="#i-star"/></svg>
+          <span class="fm-badge">3</span>
+        </button>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-brand">
+              <span class="logo-square"><svg class="ico"><use href="#i-star"/></svg></span>
+              FloatMemo
+            </div>
+            <div class="panel-actions">
+              <button class="icon-btn" aria-label="设置"><svg class="ico ico-sm"><use href="#i-gear"/></svg></button>
+              <button class="icon-btn" aria-label="关闭"><svg class="ico ico-sm"><use href="#i-x"/></svg></button>
+            </div>
+          </div>
+
+          <div class="panel-tabs">
+            <button class="p-tab active" data-tab>全部</button>
+            <button class="p-tab" data-tab><span class="dot work"></span>工作</button>
+            <button class="p-tab" data-tab><span class="dot life"></span>生活</button>
+            <button class="p-tab" data-tab><span class="dot learn"></span>学习</button>
+          </div>
+
+          <div class="panel-list">
+            <div class="p-item">
+              <span class="p-bar work"></span>
+              <div class="p-body">
+                <div class="p-text">把同步引擎的冲突日志补完</div>
+                <div class="p-meta"><span class="p-tag"><span class="dot work"></span>工作</span><span class="p-time">10:32</span></div>
+              </div>
+            </div>
+            <div class="p-item">
+              <span class="p-bar learn"></span>
+              <div class="p-body">
+                <div class="p-text">读《设计中的设计》第三章</div>
+                <div class="p-meta"><span class="p-tag"><span class="dot learn"></span>学习</span><span class="p-time">昨天</span></div>
+              </div>
+            </div>
+            <div class="p-item">
+              <span class="p-bar life"></span>
+              <div class="p-body">
+                <div class="p-text">买牛奶和咖啡豆</div>
+                <div class="p-meta"><span class="p-tag"><span class="dot life"></span>生活</span><span class="p-time">周六</span></div>
+              </div>
+            </div>
+            <div class="p-item">
+              <span class="p-bar work"></span>
+              <div class="p-body">
+                <div class="p-text">确认 v3 发布包体积</div>
+                <div class="p-meta"><span class="p-tag"><span class="dot work"></span>工作</span><span class="p-time">周一</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-inputrow">
+            <input class="input" type="text" placeholder="快速记录，输入链接自动收藏...">
+            <button class="ghost-sq" aria-label="语音输入"><svg class="ico ico-sm"><use href="#i-mic"/></svg></button>
+            <button class="btn btn-primary btn-icon" aria-label="发送"><svg class="ico"><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-col">
+        <div class="side-cap"><span>设置态 · 性格引擎</span><span>SETTINGS</span></div>
+        <div class="panel settings">
+          <div class="panel-head">
+            <div class="panel-brand">
+              <span class="logo-square"><svg class="ico"><use href="#i-star"/></svg></span>
+              设置
+            </div>
+            <div class="panel-actions">
+              <button class="icon-btn" aria-label="关闭"><svg class="ico ico-sm"><use href="#i-x"/></svg></button>
+            </div>
+          </div>
+
+          <div class="set-content">
+            <div class="set-title">性格引擎</div>
+            <div class="set-desc">FloatMemo 会在最合适的时机主动提醒你，无需手动设置时间。</div>
+
+            <div class="set-card">
+              <div class="slider">
+                <div class="slider-track"><div class="slider-fill"></div></div>
+                <div class="slider-thumb"></div>
+              </div>
+              <div class="slider-labels"><span>安静</span><b>平衡</b><span>积极</span></div>
+            </div>
+
+            <div class="set-card">
+              <div class="set-section-title">数据同步</div>
+              <div class="sync-row">
+                <button class="btn">导出数据</button>
+                <button class="btn">导入数据</button>
+              </div>
+              <div class="sync-row">
+                <button class="btn btn-primary">飞书同步设置</button>
+              </div>
+              <div class="set-hint">导出或导入 JSON 备份文件，可在不同设备间迁移数据。</div>
+            </div>
+
+            <div class="set-card">
+              <div class="set-section-title">免打扰</div>
+              <div class="dnd-row">
+                <span>开启免打扰</span>
+                <button class="switch on" data-switch aria-label="免打扰开关"></button>
+              </div>
+              <div class="time-row">
+                <span class="time-pill">23:00</span> 至 <span class="time-pill">08:00</span>
+                <span style="margin-left:auto;font-size:8.5px;color:var(--ink-3)">夜间不打扰</span>
+              </div>
+            </div>
+
+            <div class="set-card" style="margin-bottom:0">
+              <div class="set-section-title">场景感知时段</div>
+              <div class="time-row" style="margin-top:0;justify-content:space-between">
+                <span><span class="dot work" style="display:inline-block;margin-right:4px"></span>工作备忘</span>
+                <span class="mono" style="font-size:8px;color:var(--ink-3)">工作日 9:00–18:00</span>
+              </div>
+              <div class="time-row" style="justify-content:space-between">
+                <span><span class="dot learn" style="display:inline-block;margin-right:4px"></span>学习备忘</span>
+                <span class="mono" style="font-size:8px;color:var(--ink-3)">晚间 20:00–23:00</span>
+              </div>
+              <div class="time-row" style="justify-content:space-between">
+                <span><span class="dot life" style="display:inline-block;margin-right:4px"></span>生活备忘</span>
+                <span class="mono" style="font-size:8px;color:var(--ink-3)">早晚 7:00–9:00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 小程序 ============ -->
+  <section class="section" id="miniprogram">
+    <div class="sec-head">
+      <span class="star-badge"><svg class="ico ico-sm"><use href="#i-star"/></svg></span>
+      <h2>手机小程序</h2>
+      <span class="sec-rule"></span>
+      <span class="sec-no">05</span>
+    </div>
+    <p class="sec-desc">去掉米棕暖色，换成同一套蓝纸网格。卡片用 3rpx 黑边 + 4rpx 硬阴影；tabBar 选中色改为主蓝；emoji 图标按你的选择保留。</p>
+
+    <div class="phones">
+
+      <!-- 备忘 -->
+      <div class="phone-col">
+        <div class="phone-cap"><span>01 / 备忘</span><span>INDEX</span></div>
+        <div class="phone">
+          <div class="phone-status"><span>10:31</span><span>5G ▮▮▮</span></div>
+          <div class="phone-nav">浮记 FloatMemo<svg class="ico"><use href="#i-more"/></svg></div>
+          <div class="phone-body">
+            <div class="mp-tabs">
+              <button class="mp-tab active">🗂️ 全部</button>
+              <button class="mp-tab">💼 工作</button>
+              <button class="mp-tab">🏡 生活</button>
+              <button class="mp-tab">📚 学习</button>
+              <button class="mp-refresh" aria-label="刷新"><svg class="ico"><use href="#i-refresh"/></svg></button>
+            </div>
+
+            <div class="mp-card">
+              <div class="mp-card-top">
+                <span class="mp-tag">💼 工作</span>
+                <span class="mp-time">今天 10:32</span>
+              </div>
+              <div class="mp-text">把同步引擎的冲突日志补完</div>
+              <div class="mp-actions">
+                <button class="mp-act primary">✅ 完成</button>
+                <button class="mp-act danger">🗑️ 删除</button>
+              </div>
+            </div>
+
+            <div class="mp-card">
+              <div class="mp-card-top">
+                <span class="mp-tag">📚 学习</span>
+                <span class="mp-time">昨天 21:08</span>
+              </div>
+              <div class="mp-text">读《设计中的设计》第三章</div>
+              <div class="mp-actions">
+                <button class="mp-act primary">✅ 完成</button>
+                <button class="mp-act danger">🗑️ 删除</button>
+              </div>
+            </div>
+
+            <div class="mp-card">
+              <div class="mp-card-top">
+                <span class="mp-tag">🏡 生活</span>
+                <span class="mp-time">周六 09:20</span>
+              </div>
+              <div class="mp-text done">买牛奶和咖啡豆</div>
+              <div class="mp-actions">
+                <button class="mp-act">↩️ 恢复</button>
+                <button class="mp-act danger">🗑️ 删除</button>
+              </div>
+            </div>
+
+            <div class="mp-card">
+              <div class="mp-card-top">
+                <span class="mp-tag">💼 工作</span>
+                <span class="mp-time">周一 14:02</span>
+              </div>
+              <div class="mp-text">确认 v3 发布包体积</div>
+              <div class="mp-actions">
+                <button class="mp-act primary">✅ 完成</button>
+                <button class="mp-act danger">🗑️ 删除</button>
+              </div>
+            </div>
+          </div>
+          <div class="phone-tabbar">
+            <div class="tab-item active"><span class="tab-emoji">🗂️</span>备忘</div>
+            <div class="tab-item"><span class="tab-emoji">✏️</span>记一笔</div>
+            <div class="tab-item"><span class="tab-emoji">⚙️</span>设置</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 记一笔 -->
+      <div class="phone-col">
+        <div class="phone-cap"><span>02 / 记一笔</span><span>ADD</span></div>
+        <div class="phone">
+          <div class="phone-status"><span>10:31</span><span>5G ▮▮▮</span></div>
+          <div class="phone-nav">浮记 FloatMemo<svg class="ico"><use href="#i-more"/></svg></div>
+          <div class="phone-body">
+            <div class="mp-card">
+              <div class="mp-input-head">
+                <span class="mp-input-title">✏️ 记一笔</span>
+                <span class="mp-count">18 / 500</span>
+              </div>
+              <div class="mp-textarea">周五前把浮窗的黑边样式改完，顺便验证拖拽排序。</div>
+              <div class="mp-voice">
+                <button class="mp-voice-btn">🎤 按住说话</button>
+                <span class="mp-hint">支持语音转文字</span>
+              </div>
+            </div>
+
+            <div class="mp-card">
+              <div class="mp-label">🤖 AI 智能分类</div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span class="mp-tag">💼 工作</span>
+                <span class="mp-hint">点击切换分类</span>
+              </div>
+            </div>
+
+            <div class="mp-card">
+              <div class="mp-label">⏰ 提醒</div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <span class="mp-tag">明天 09:00</span>
+                <span class="mp-hint">被动触达，不手动设置</span>
+              </div>
+            </div>
+
+            <button class="mp-save">✅ 保存</button>
+          </div>
+          <div class="phone-tabbar">
+            <div class="tab-item"><span class="tab-emoji">🗂️</span>备忘</div>
+            <div class="tab-item active"><span class="tab-emoji">✏️</span>记一笔</div>
+            <div class="tab-item"><span class="tab-emoji">⚙️</span>设置</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 设置 -->
+      <div class="phone-col">
+        <div class="phone-cap"><span>03 / 设置</span><span>SETTINGS</span></div>
+        <div class="phone">
+          <div class="phone-status"><span>10:31</span><span>5G ▮▮▮</span></div>
+          <div class="phone-nav">浮记 FloatMemo<svg class="ico"><use href="#i-more"/></svg></div>
+          <div class="phone-body">
+            <div class="mp-card">
+              <div class="mp-section-title">🔌 飞书连接配置</div>
+
+              <div class="mp-field">
+                <div class="mp-label">🪪 App ID</div>
+                <div class="mp-input muted">cli_a1b2c3d4e5f6</div>
+              </div>
+
+              <div class="mp-field">
+                <div class="mp-label">🔑 App Secret</div>
+                <div class="mp-input muted">••••••••••••••••</div>
+              </div>
+
+              <div class="mp-field">
+                <div class="mp-label">🗂️ App Token</div>
+                <div class="mp-input muted">bascN2V4YW1wbGU...</div>
+              </div>
+
+              <div class="mp-btn-row">
+                <button class="mp-save" style="flex:1.2">💾 保存配置</button>
+                <button class="mp-btn-outline">🔌 测试连接</button>
+              </div>
+            </div>
+
+            <div class="mp-card">
+              <div class="mp-section-title">📖 配置指南</div>
+              <div class="mp-guide-step"><span class="mp-step-num">1</span><span>访问 open.feishu.cn/app，创建企业自建应用</span></div>
+              <div class="mp-guide-step"><span class="mp-step-num">2</span><span>在「凭证与基础信息」复制 App ID 与 Secret</span></div>
+              <div class="mp-guide-step"><span class="mp-step-num">3</span><span>开通 bitable:app 权限并添加为表格协作者</span></div>
+            </div>
+
+            <div class="mp-card">
+              <div class="mp-section-title">✨ 关于</div>
+              <div class="mp-hint" style="line-height:1.9">📝 FloatMemo 浮记 v1.1</div>
+              <div class="mp-hint" style="line-height:1.9">🔄 与 Chrome 扩展共用同一份飞书数据</div>
+            </div>
+          </div>
+          <div class="phone-tabbar">
+            <div class="tab-item"><span class="tab-emoji">🗂️</span>备忘</div>
+            <div class="tab-item"><span class="tab-emoji">✏️</span>记一笔</div>
+            <div class="tab-item active"><span class="tab-emoji">⚙️</span>设置</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 06 组件 ============ -->
+  <section class="section" id="components">
+    <div class="sec-head">
+      <span class="star-badge"><svg class="ico ico-sm"><use href="#i-star"/></svg></span>
+      <h2>组件规范</h2>
+      <span class="sec-rule"></span>
+      <span class="sec-no">06</span>
+    </div>
+    <p class="sec-desc">四端共用的基础件。落地时按此表复制数值，避免每端各写一套。</p>
+
+    <div class="demo-grid">
+      <div class="demo-card">
+        <div class="demo-label">Buttons</div>
+        <div class="demo-row">
+          <button class="btn btn-primary">保存变更</button>
+          <button class="btn">次要操作</button>
+        </div>
+        <div class="demo-row">
+          <button class="btn btn-icon btn-primary" aria-label="发送"><svg class="ico"><use href="#i-arrow"/></svg></button>
+          <button class="btn btn-icon" aria-label="更多"><svg class="ico ico-sm"><use href="#i-more"/></svg></button>
+          <button class="btn" disabled>已禁用</button>
+        </div>
+        <div class="demo-note">蓝底黑字；hover 上移 1px，按下位移 2px 并收掉阴影。</div>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-label">Inputs</div>
+        <div class="demo-row"><input class="input" type="text" placeholder="默认输入框"></div>
+        <div class="demo-row"><input class="input" type="text" value="聚焦：描边转蓝 + 浅蓝光圈" style="border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,127,229,.18)"></div>
+        <div class="demo-note">统一 38px 高、6px 圆角、2px 墨线。</div>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-label">Tags &amp; Checks</div>
+        <div class="demo-row">
+          <span class="tag"><span class="dot work"></span>工作</span>
+          <span class="tag"><span class="dot life"></span>生活</span>
+          <span class="tag"><span class="dot learn"></span>学习</span>
+          <span class="tag">全部</span>
+        </div>
+        <div class="demo-row">
+          <button class="check" aria-label="未完成"></button>
+          <button class="check is-checked" aria-label="已完成"></button>
+          <span style="font-size:11px;color:var(--ink-2)">完成态 = 蓝底墨勾</span>
+        </div>
+        <div class="demo-note">分类色只出现在 6px 圆点，不铺整卡底色。</div>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-label">Slider</div>
+        <div class="slider">
+          <div class="slider-track"><div class="slider-fill"></div></div>
+          <div class="slider-thumb"></div>
+        </div>
+        <div class="slider-labels"><span>安静</span><b>平衡</b><span>积极</span></div>
+        <div class="demo-note">与参考图一致：双层黑边轨道、蓝色填充、白圆钮。</div>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-label">Switch</div>
+        <div class="demo-row">
+          <button class="switch on" data-switch aria-label="开启"></button>
+          <span style="font-size:11px">已开启</span>
+        </div>
+        <div class="demo-row">
+          <button class="switch" data-switch aria-label="关闭"></button>
+          <span style="font-size:11px;color:var(--ink-2)">已关闭</span>
+        </div>
+        <div class="demo-note">方形黑边开关，开启时填充主蓝。</div>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-label">Icons</div>
+        <div class="demo-row">
+          <div class="icon-item"><svg class="ico ico-lg"><use href="#i-star"/></svg><span>star</span></div>
+          <div class="icon-item"><svg class="ico ico-lg"><use href="#i-bell"/></svg><span>bell</span></div>
+          <div class="icon-item"><svg class="ico ico-lg"><use href="#i-check"/></svg><span>check</span></div>
+          <div class="icon-item"><svg class="ico ico-lg"><use href="#i-gear"/></svg><span>gear</span></div>
+          <div class="icon-item"><svg class="ico ico-lg"><use href="#i-link"/></svg><span>link</span></div>
+          <div class="icon-item"><svg class="ico ico-lg"><use href="#i-inbox"/></svg><span>inbox</span></div>
+        </div>
+        <div class="demo-note">1.8px 线宽，圆头圆角，内联 SVG（CSP 安全）。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 页脚 ============ -->
+  <footer class="footer">
+    <div>
+      <div class="footer-brand">
+        <span class="logo-square"><svg class="ico"><use href="#i-star"/></svg></span>
+        FloatMemo / Paper Blueprint
+      </div>
+      <p class="footer-note" style="margin-top:12px">
+        确认后按顺序改造：新标签页 → 扩展弹窗 → 网页浮窗 → 小程序。<br>
+        本页仅用于视觉确认，所有交互为演示，不写入任何数据。
+      </p>
+    </div>
+    <div class="footer-chips">
+      <span>单浅色主题</span>
+      <span>三色点缀</span>
+      <span>保留 emoji</span>
+      <span>无渐变 / 无毛玻璃</span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  // 勾选演示
+  document.querySelectorAll('.check, .pp-check').forEach(function (el) {
+    el.addEventListener('click', function () {
+      el.classList.toggle('is-checked');
+      var row = el.closest('.nt-item, .pp-item');
+      if (row) row.classList.toggle('done', el.classList.contains('is-checked'));
+    });
+  });
+
+  // 浮窗分类切换演示
+  document.querySelectorAll('[data-tab]').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var group = tab.parentElement.querySelectorAll('[data-tab]');
+      group.forEach(function (t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+    });
+  });
+
+  // 开关演示
+  document.querySelectorAll('[data-switch]').forEach(function (sw) {
+    sw.addEventListener('click', function () { sw.classList.toggle('on'); });
+  });
+</script>
+</body>
+</html>
